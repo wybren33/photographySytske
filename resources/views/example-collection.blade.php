@@ -40,7 +40,6 @@
         figure:nth-child(4) { grid-column: span 7; grid-row: span 4; margin-top: -2rem; }
         img.photo { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease, filter .35s ease; }
         figure:hover img.photo { filter: brightness(.84); transform: scale(1.015); }
-        figcaption { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; color: white; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-shadow: 0 1px 8px rgba(0,0,0,.8); text-transform: uppercase; }
         .footer { max-width: 1200px; margin: auto; border-top: 1px solid #d8d4ca; padding: 2rem clamp(1.25rem, 5vw, 4rem); color: var(--muted); font-size: .8rem; }
         @media (max-width: 800px) {
             .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 180px; }
@@ -69,10 +68,10 @@
             <div class="demo-note"><strong>Voorbeeld.</strong> Deze pagina laat zien hoe een collectie eruitziet. Jullie persoonlijke collectie wordt nooit openbaar vermeld en is beschermd met een eigen wachtwoord.</div>
         </section>
         <section class="gallery" aria-label="Example collection images">
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Voorbeeldfoto van een fotocollectie"><figcaption>Eerste licht</figcaption></figure>
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Voorbeeldfoto van een fotocollectie"><figcaption>Stille plekken</figcaption></figure>
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Voorbeeldfoto van een fotocollectie"><figcaption>Tussendoor</figcaption></figure>
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Voorbeeldfoto van een fotocollectie"><figcaption>Om te onthouden</figcaption></figure>
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
         </section>
     </main>
     <footer class="footer">&copy; {{ now()->year }} Sytske Puister Photography</footer>

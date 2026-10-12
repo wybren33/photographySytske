@@ -7,16 +7,16 @@
                     <h1 class="mt-1 text-3xl font-bold text-white sm:text-4xl">Dashboard</h1>
                     <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-300">Beheer je collecties en fotobibliotheek vanaf één plek.</p>
                 </div>
-                <div class="text-sm text-gray-400">{{ now()->format('F j, Y') }}</div>
+                <div class="text-sm text-gray-400">{{ now()->format('d-m-Y') }}</div>
             </div>
 
             <section aria-labelledby="summary-heading">
-                <h2 id="summary-heading" class="sr-only">Workspace summary</h2>
+                <h2 id="summary-heading" class="sr-only">Overzicht van je werkruimte</h2>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <a href="{{ route('pages.create') }}" class="group rounded-xl border border-gray-700 bg-gray-800 p-6 shadow-lg transition hover:border-cyan-300/70 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-300">
                         <div class="flex items-start justify-between gap-4">
                             <div>
-                                <p class="text-sm font-semibold text-gray-300">Pagina’s</p>
+                                <p class="text-sm font-semibold text-gray-300">Collecties</p>
                                 <p class="mt-2 text-4xl font-bold text-white">{{ $pageCount }}</p>
                                 <p class="mt-2 text-sm text-gray-400">Maak en bewerk je gepubliceerde collecties.</p>
                             </div>
@@ -26,7 +26,7 @@
                     <a href="{{ route('images.show') }}" class="group rounded-xl border border-gray-700 bg-gray-800 p-6 shadow-lg transition hover:border-cyan-300/70 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-300">
                         <div class="flex items-start justify-between gap-4">
                             <div>
-                                <p class="text-sm font-semibold text-gray-300">Afbeeldingen</p>
+                                <p class="text-sm font-semibold text-gray-300">Foto’s</p>
                                 <p class="mt-2 text-4xl font-bold text-white">{{ $imageCount }}</p>
                                 <p class="mt-2 text-sm text-gray-400">Bekijk, upload en verwijder foto’s.</p>
                             </div>
@@ -88,13 +88,13 @@
                         <a href="{{ route('pages.create') }}" class="text-sm font-semibold text-cyan-300 underline underline-offset-4 hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-300">Bekijk alles</a>
                     </div>
                     <div class="divide-y divide-gray-700">
-                        @forelse($pages as $page)
+                        @forelse($recentPages as $page)
                             <div class="flex items-center justify-between gap-4 px-6 py-4">
                                 <div class="min-w-0">
                                     <a href="{{ route('pages.edit', $page) }}" class="truncate font-semibold text-white hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-300">{{ $page->title }}</a>
                                     <p class="mt-1 text-sm text-gray-400">{{ $page->products_count }} gekoppelde foto{{ $page->products_count === 1 ? '' : '’s' }}</p>
                                 </div>
-                                <time class="whitespace-nowrap text-sm text-gray-400" datetime="{{ $page->created_at->toIso8601String() }}">{{ $page->created_at->format('M j, Y') }}</time>
+                                <time class="whitespace-nowrap text-sm text-gray-400" datetime="{{ $page->created_at->toIso8601String() }}">{{ $page->created_at->format('d-m-Y') }}</time>
                             </div>
                         @empty
                             <p class="px-6 py-10 text-center text-sm text-gray-300">Nog geen collecties.</p>
@@ -113,12 +113,12 @@
                     <div class="divide-y divide-gray-700">
                         @forelse($images as $image)
                             <div class="flex items-center gap-4 px-6 py-4">
-                                <img src="{{ route('media.show', $image) }}" alt="{{ $image->name }}" class="h-14 w-20 shrink-0 rounded-lg border border-gray-600 object-cover">
+                                <img src="{{ route('media.show', $image) }}" alt="Foto uit {{ $image->page?->title ?? 'de collectie' }}" class="h-14 w-20 shrink-0 rounded-lg border border-gray-600 object-cover">
                                 <div class="min-w-0">
-                                    <p class="truncate font-semibold text-white">{{ $image->name }}</p>
+                                    <p class="truncate font-semibold text-white">Foto {{ $loop->iteration }}</p>
                                     <p class="mt-1 truncate text-sm text-gray-400">{{ $image->page?->title ?? 'Geen collectie toegewezen' }}</p>
                                 </div>
-                                <time class="ml-auto whitespace-nowrap text-sm text-gray-400" datetime="{{ $image->created_at->toIso8601String() }}">{{ $image->created_at->format('M j') }}</time>
+                                <time class="ml-auto whitespace-nowrap text-sm text-gray-400" datetime="{{ $image->created_at->toIso8601String() }}">{{ $image->created_at->format('d-m') }}</time>
                             </div>
                         @empty
                             <p class="px-6 py-10 text-center text-sm text-gray-300">Nog geen foto’s.</p>

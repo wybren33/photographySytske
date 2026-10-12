@@ -40,10 +40,9 @@ class ImageController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'page_id' => 'required',
-            'name' => 'required',
-            'description' => 'required',
-            'image.*' => 'required|image|mimes:jpeg,png,jpg,gif|',
+            'page_id' => 'required|integer|exists:pages,id',
+            'image' => 'required|array|min:1',
+            'image.*' => 'required|image|mimes:jpeg,png,jpg,gif',
         ]);
 
         foreach ($request->image as $image) {
@@ -51,13 +50,20 @@ class ImageController extends Controller
 
             $product = new Product();
             $product->page_id = $request->page_id;
-            $product->name = $request->name;
-            $product->description = $request->description;
             $product->image = $imagePath;
             $product->save();
         }
 
-        return redirect()->route('images.page', $request->page_id)->with('success', 'Images uploaded successfully.');
+        $redirectUrl = route('images.page', $request->page_id);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'redirect' => $redirectUrl,
+            ]);
+        }
+
+        return redirect($redirectUrl)->with('success', 'Images uploaded successfully.');
     }
 
     public function destroy(Product $product)
@@ -84,7 +90,13 @@ class ImageController extends Controller
             'page_id' => 'nullable|integer|exists:pages,id',
         ]);
 
-        $images = Product::whereIn('id', $request->selected_images)->get();
+        $imagesQuery = Product::whereIn('id', $request->selected_images);
+
+        if ($request->filled('page_id')) {
+            $imagesQuery->where('page_id', $request->page_id);
+        }
+
+        $images = $imagesQuery->get();
 
         foreach ($images as $image) {
             Storage::disk('local')->delete($image->image);

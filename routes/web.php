@@ -32,7 +32,8 @@ Route::get('/dashboard', function () {
     return view('dashboard', [
         'pageCount' => $pages->count(),
         'imageCount' => \App\Models\Product::count(),
-        'pages' => $pages->take(5),
+        'pages' => $pages,
+        'recentPages' => $pages->take(5),
         'images' => $images,
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');

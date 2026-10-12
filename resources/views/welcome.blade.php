@@ -104,14 +104,17 @@
     </style>
 </head>
 <body>
-    <script type="application/ld+json">@json([
-        '@context' => 'https://schema.org',
-        '@type' => 'ProfessionalService',
-        'name' => 'Sytske Puister Fotografie',
-        'url' => route('home'),
-        'image' => asset('img/homepage/Photo1.JPG'),
-        'description' => 'Persoonlijke fotocollecties en besloten online galerijen voor families en groepen.'
-    ])</script>
+    @php
+        $structuredData = [
+            '@context' => 'https://schema.org',
+            '@type' => 'ProfessionalService',
+            'name' => 'Sytske Puister Fotografie',
+            'url' => route('home'),
+            'image' => asset('img/homepage/Photo1.JPG'),
+            'description' => 'Persoonlijke fotocollecties en besloten online galerijen voor families en groepen.',
+        ];
+    @endphp
+    <script type="application/ld+json">{{ json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</script>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <div class="nav-bar">
@@ -155,10 +158,10 @@
                 <p>Een paar beelden om de sfeer en aandacht voor detail te ervaren.</p>
             </div>
             <div class="gallery">
-                <figure><img src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Selected photography work, frame one"><figcaption>Light / 01</figcaption></figure>
-                <figure><img src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Selected photography work, frame two"><figcaption>Stillness / 02</figcaption></figure>
-                <figure><img src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Selected photography work, frame three"><figcaption>Distance / 03</figcaption></figure>
-                <figure><img src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Selected photography work, frame four"><figcaption>Texture / 04</figcaption></figure>
+                <figure><img src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
+                <figure><img src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
+                <figure><img src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
+                <figure><img src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
             </div>
         </section>
 

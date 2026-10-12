@@ -4,7 +4,7 @@
             <div class="flex">
                 <div class="flex shrink-0 items-center">
                     <a href="{{ route('dashboard') }}" class="rounded-md focus:outline-none focus:ring-2 focus:ring-cyan-300">
-                        <img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Fotografie" class="block h-auto w-10 sm:w-13">
+                        <img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Fotografie" class="block h-auto w-10 sm:w-14">
                     </a>
                 </div>
 

@@ -16,6 +16,7 @@
 5. Voer `php artisan migrate --force` uit.
 6. Voer `php artisan optimize` en `npm run build` uit.
 7. Zet de webserver-root op de map `public` en geef `storage` en `bootstrap/cache` schrijfrechten.
+8. De uploadinstellingen in `public/.user.ini` ondersteunen grote fotobestanden. Herstart PHP-FPM of de webserver na wijzigingen aan deze instellingen.
 
 Klantcollecties worden niet publiek opgesomd. Deel vanuit het dashboard de persoonlijke collectie-link en stuur het wachtwoord via een apart kanaal.
 

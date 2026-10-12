@@ -101,10 +101,9 @@
                 <div class="gallery">
                     @foreach ($page->products as $image)
                         <figure class="gallery-item">
-                            <button class="gallery-button" type="button" data-lightbox-image="{{ asset($image->image) }}" data-lightbox-caption="{{ $image->name }}" aria-label="View {{ $image->name }} fullscreen">
-                                <img class="gallery-image" src="{{ route('media.show', $image) }}" alt="{{ $image->name }}" loading="lazy">
+                            <button class="gallery-button" type="button" data-lightbox-image="{{ route('media.show', $image) }}" aria-label="Bekijk foto {{ $loop->iteration }} op volledig scherm">
+                                <img class="gallery-image" src="{{ route('media.show', $image) }}" alt="Foto {{ $loop->iteration }} uit {{ $page->title }}" loading="lazy">
                             </button>
-                            <figcaption class="gallery-caption">{{ $image->name }}</figcaption>
                         </figure>
                     @endforeach
                 </div>
@@ -122,7 +121,7 @@
     <div class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
         <button class="lightbox-close" type="button" aria-label="Close image viewer">Close</button>
         <img class="lightbox-image" src="" alt="">
-        <p id="lightbox-caption" class="lightbox-caption"></p>
+        <p id="lightbox-caption" class="lightbox-caption">Foto uit de collectie</p>
     </div>
 
     <script>
@@ -144,8 +143,8 @@
             button.addEventListener('click', () => {
                 lastFocusedElement = document.activeElement;
                 lightboxImage.src = button.dataset.lightboxImage;
-                lightboxImage.alt = button.dataset.lightboxCaption;
-                lightboxCaption.textContent = button.dataset.lightboxCaption;
+                lightboxImage.alt = 'Foto uit de collectie';
+                lightboxCaption.textContent = 'Foto uit de collectie';
                 lightbox.classList.add('is-open');
                 closeLightbox.focus();
             });
