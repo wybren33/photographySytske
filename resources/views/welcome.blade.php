@@ -128,7 +128,7 @@
             <nav id="main-navigation" aria-label="Main navigation">
                 <ul class="nav-list">
                     <li><a class="nav-link" href="{{ route('home') }}">Home</a></li>
-                    <li><a class="nav-link" href="{{ route('example.collection') }}">Example collection</a></li>
+                    <li><a class="nav-link" href="{{ route('example.collection') }}">Voorbeeldcollectie</a></li>
                 </ul>
             </nav>
         </div>
