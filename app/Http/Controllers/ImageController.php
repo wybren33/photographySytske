@@ -46,7 +46,7 @@ class ImageController extends Controller
         ]);
 
         foreach ($request->image as $image) {
-            $imagePath = $image->store('page-content', 'local');
+            $imagePath = $image->store('page-content');
 
             $product = new Product();
             $product->page_id = $request->page_id;
@@ -68,7 +68,7 @@ class ImageController extends Controller
 
     public function destroy(Product $product)
     {
-        Storage::disk('local')->delete($product->image);
+        Storage::disk()->delete($product->image);
 
         $legacyImagePath = public_path($product->image);
         if (file_exists($legacyImagePath)) {
@@ -99,7 +99,7 @@ class ImageController extends Controller
         $images = $imagesQuery->get();
 
         foreach ($images as $image) {
-            Storage::disk('local')->delete($image->image);
+            Storage::disk()->delete($image->image);
 
             $legacyImagePath = public_path($image->image);
             if (file_exists($legacyImagePath)) {
@@ -124,8 +124,8 @@ class ImageController extends Controller
             return redirect()->route('template.show', $page->id);
         }
 
-        if (Storage::disk('local')->exists($product->image)) {
-            return response()->file(Storage::disk('local')->path($product->image));
+        if (Storage::disk()->exists($product->image)) {
+            return Storage::disk()->response($product->image);
         }
 
         $legacyImagePath = public_path($product->image);

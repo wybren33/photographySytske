@@ -20,6 +20,31 @@
 
 Klantcollecties worden niet publiek opgesomd. Deel vanuit het dashboard de persoonlijke collectie-link en stuur het wachtwoord via een apart kanaal.
 
+## Laravel Cloud
+
+Na het koppelen van deze GitHub-repository aan Laravel Cloud moeten de volgende eenmalige instellingen in de Cloud-environment worden gedaan:
+
+1. Koppel een Laravel MySQL- of PostgreSQL-database. SQLite is op Laravel Cloud niet beschikbaar.
+2. Koppel een object-storage bucket. Laravel Cloud injecteert dan `FILESYSTEM_DISK` en de bijbehorende S3-gegevens; uploads worden daardoor persistent opgeslagen.
+3. Voeg deze build commands toe:
+
+   ```sh
+   composer install --no-dev
+   npm ci --audit false
+   npm run build
+   php artisan optimize
+   ```
+
+4. Voeg dit deploy command toe:
+
+   ```sh
+   php artisan migrate --force
+   ```
+
+5. Stel in de environment variables minimaal `APP_KEY`, `APP_URL`, `APP_ENV=production` en `APP_DEBUG=false` in. Cloud levert de database- en bucketvariabelen na het koppelen.
+
+De applicatie gebruikt lokaal de `local` filesystem-disk, maar gebruikt op Cloud automatisch de door de bucket ingestelde disk. De media-route blijft de toegangscontrole voor privécollecties toepassen.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
