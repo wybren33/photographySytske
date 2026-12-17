@@ -29,8 +29,10 @@
         }
 
         h1 {
-            margin-top: 0;
-            font-size: 1.7rem;
+                        margin-top: 0;
+            font-family: 'Playfair Display', serif;
+            font-weight: 500;
+            font-size: 1.6rem;
         }
 
         p {
@@ -72,7 +74,7 @@
 
         .error { color: #ffb4ab; }
 
-        .logo { display: block; width: 6rem; margin: 0 auto 1.5rem; }
+        .logo { display: block; width: 4.5rem; margin: 0 auto 1.75rem; }
         .logo img { display: block; width: 100%; height: auto; }
         .back { display: block; margin-top: 1.25rem; color: #c8c8c0; font-size: .9rem; }
         body { font-family: 'DM Sans', Arial, sans-serif; }
