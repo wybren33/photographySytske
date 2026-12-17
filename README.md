@@ -30,6 +30,23 @@ De seeder maakt lokaal het testaccount **test@example.com** met wachtwoord **adm
 
 Klantcollecties worden niet publiek opgesomd. Deel vanuit het dashboard de persoonlijke collectie-link en stuur het wachtwoord via een apart kanaal.
 
+## E-mail (wachtwoord vergeten)
+
+Lokaal staat `MAIL_MAILER=log`: mails worden dan alleen in `storage/logs/laravel.log` gezet. In productie moet je een echte maildienst instellen, anders werkt "Wachtwoord vergeten" niet. Met een mailbox bij Strato zet je in de Cloud-environment variables bijvoorbeeld:
+
+```
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.strato.com
+MAIL_PORT=465
+MAIL_ENCRYPTION=ssl
+MAIL_USERNAME=info@jouw-domein.nl
+MAIL_PASSWORD=wachtwoord-van-die-mailbox
+MAIL_FROM_ADDRESS=info@jouw-domein.nl
+MAIL_FROM_NAME="Sytske Puister Fotografie"
+```
+
+Kom je toch niet meer binnen, dan zet je een nieuw wachtwoord met `php artisan admin:create jouw@email.nl --password="..."`.
+
 ## Laravel Cloud
 
 Na het koppelen van deze GitHub-repository aan Laravel Cloud moeten de volgende eenmalige instellingen in de Cloud-environment worden gedaan:

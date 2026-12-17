@@ -66,7 +66,7 @@ class ImageController extends Controller
             ]);
         }
 
-        return redirect($redirectUrl)->with('success', 'Images uploaded successfully.');
+        return redirect($redirectUrl)->with('success', "Foto's geüpload.");
     }
 
     public function bulkDelete(Request $request)
@@ -97,10 +97,10 @@ class ImageController extends Controller
         }
 
         if ($request->filled('page_id')) {
-            return redirect()->route('images.page', $request->page_id)->with('success', 'Selected images deleted successfully.');
+            return redirect()->route('images.page', $request->page_id)->with('success', "Geselecteerde foto's verwijderd.");
         }
 
-        return redirect()->route('images.show')->with('success', 'Selected images deleted successfully.');
+        return redirect()->route('images.show')->with('success', "Geselecteerde foto's verwijderd.");
     }
 
     public function serve(Product $product)

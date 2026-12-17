@@ -69,3 +69,26 @@ test('privéfoto\'s vereisen het wachtwoord', function () {
     $this->get(route('media.thumb', $product))->assertOk()->assertHeader('Cache-Control', 'max-age=604800, private');
     $this->get(route('template.show', $page->id))->assertOk()->assertSee(route('media.thumb', $product), false);
 });
+
+test('foutmeldingen zijn in het Nederlands', function () {
+    User::factory()->create(['email' => 'test@example.com']);
+
+    $this->from('/login')->post('/login', ['email' => 'test@example.com', 'password' => 'fout'])
+        ->assertSessionHasErrors(['email' => 'Deze combinatie van e-mailadres en wachtwoord is niet bij ons bekend.']);
+
+    $this->actingAs(User::first())->from('/pages/create')->post('/pages', ['title' => 'x', 'password' => '123'])
+        ->assertSessionHasErrors([
+            'content' => 'Omschrijving is verplicht.',
+            'password' => 'Wachtwoord moet minimaal 6 tekens lang zijn.',
+        ]);
+});
+
+test('nieuwe collectie gaat direct door naar foto\'s toevoegen', function () {
+    $this->actingAs(User::factory()->create())
+        ->post('/pages', ['title' => 'Bruiloft', 'content' => 'Mooi', 'password' => 'geheim123'])
+        ->assertRedirect(route('images.create.page', Page::first()));
+});
+
+test('onbekende pagina toont eigen 404', function () {
+    $this->get('/page/999')->assertNotFound()->assertSee('Pagina niet gevonden');
+});

@@ -35,6 +35,7 @@
                         <label for="password" class="block text-sm font-semibold text-gray-100">Wachtwoord <span class="text-cyan-300">*</span></label>
                         <input type="password" name="password" id="password" required minlength="6" autocomplete="new-password" aria-describedby="password-help password-error" @error('password') aria-invalid="true" @enderror class="mt-2 block w-full rounded-lg border border-gray-600 bg-gray-900 px-4 py-3 text-gray-100 placeholder-gray-500 shadow-sm transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/70">
                         <p id="password-help" class="mt-2 text-sm text-gray-400">Gebruik minimaal 6 tekens en deel dit apart met je klant.</p>
+                        @include('pages.partials.password-tools')
                         @error('password')
                             <p id="password-error" class="mt-2 text-sm font-medium text-red-300" role="alert">{{ $message }}</p>
                         @enderror
@@ -52,7 +53,7 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full min-w-[42rem] text-left text-sm text-gray-200">
-                        <caption class="sr-only">Existing pages and available actions</caption>
+                        <caption class="sr-only">Bestaande collecties en acties</caption>
                         <thead class="bg-gray-900 text-xs uppercase tracking-wide text-gray-300">
                         <tr>
                             <th scope="col" class="px-6 py-4">Titel</th>
@@ -66,7 +67,7 @@
                         <tr class="bg-gray-800 transition hover:bg-gray-700">
                             <th scope="row" class="whitespace-nowrap px-6 py-4 font-semibold text-white">{{ $page->title }}</th>
                             <td class="max-w-xs px-6 py-4 text-gray-300">{{ Str::limit($page->content, 50) }}</td>
-                            <td class="whitespace-nowrap px-6 py-4 text-gray-300"><time datetime="{{ $page->created_at->toIso8601String() }}">{{ $page->created_at->format('M d, Y') }}</time></td>
+                            <td class="whitespace-nowrap px-6 py-4 text-gray-300"><time datetime="{{ $page->created_at->toIso8601String() }}">{{ $page->created_at->format('d-m-Y') }}</time></td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     <a href="{{ route('pages.edit', $page) }}" class="rounded-md px-2 py-1 font-semibold text-cyan-300 underline decoration-cyan-300/50 underline-offset-4 transition hover:bg-cyan-400/10 hover:text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-300">Bewerken</a>

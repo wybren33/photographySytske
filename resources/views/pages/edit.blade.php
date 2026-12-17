@@ -41,6 +41,7 @@
                         <label for="password" class="block text-sm font-semibold text-gray-100">Nieuw wachtwoord</label>
                         <input type="password" name="password" id="password" minlength="6" autocomplete="new-password" aria-describedby="password-help password-error" @error('password') aria-invalid="true" @enderror class="mt-2 block w-full rounded-lg border border-gray-600 bg-gray-900 px-4 py-3 text-gray-100 shadow-sm transition focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/70">
                         <p id="password-help" class="mt-2 text-sm text-gray-400">Laat leeg om het huidige wachtwoord te behouden. Minimaal 6 tekens.</p>
+                        @include('pages.partials.password-tools')
                         @error('password')
                             <p id="password-error" class="mt-2 text-sm font-medium text-red-300" role="alert">{{ $message }}</p>
                         @enderror

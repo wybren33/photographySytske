@@ -34,7 +34,7 @@ class PageController extends Controller
         $page->password = Hash::make($request->password);
         $page->save();
 
-        return redirect()->route('pages.create')->with('success', 'Page created successfully.');
+        return redirect()->route('images.create.page', $page)->with('success', "Collectie \"{$page->title}\" is aangemaakt. Voeg nu de foto's toe.");
     }
 
     public function update(Request $request, Page $page)
@@ -54,7 +54,7 @@ class PageController extends Controller
 
         $page->save();
 
-        return redirect()->route('pages.create')->with('success', 'Page updated successfully.');
+        return redirect()->route('pages.create')->with('success', 'Collectie bijgewerkt.');
     }
 
     public function destroy(Page $page)
@@ -66,6 +66,6 @@ class PageController extends Controller
 
         $page->delete();
 
-        return redirect()->route('pages.create')->with('success', 'Page deleted successfully.');
+        return redirect()->route('pages.create')->with('success', 'Collectie verwijderd.');
     }
 }
