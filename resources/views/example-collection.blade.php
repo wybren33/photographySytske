@@ -22,19 +22,19 @@
         a { color: inherit; }
         .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 20; background: var(--accent); color: var(--ink); padding: .75rem 1rem; font-weight: 700; }
         .skip-link:focus { top: 1rem; }
-        .header { background: var(--ink); padding: 1rem clamp(1.25rem, 5vw, 5rem); }
+        .header { background: var(--ink); padding: .85rem clamp(1.25rem, 5vw, 4rem); }
         .nav { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: auto; }
-        .logo { width: 7rem; }
+        .logo { width: 4.25rem; }
         .logo img { display: block; width: 100%; height: auto; }
-        .back { color: white; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
+        .back { color: white; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
         .back:hover { color: var(--accent); }
         .logo:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-        .intro { max-width: 1200px; margin: auto; padding: clamp(4rem, 9vw, 7rem) clamp(1.25rem, 5vw, 4rem) 3rem; }
+        .intro { max-width: calc(1200px + 2 * clamp(1.25rem, 5vw, 4rem)); margin: auto; padding: clamp(3.5rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem) 2.5rem; }
         .eyebrow { color: #9b7737; font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
-        h1 { max-width: 850px; margin: 1rem 0; font-family: 'Playfair Display', serif; font-size: clamp(3rem, 8vw, 7rem); font-weight: 500; line-height: .95; }
-        .intro p { max-width: 620px; color: var(--muted); font-size: 1.05rem; line-height: 1.8; }
-        .demo-note { max-width: 620px; margin-top: 2rem; border-left: 3px solid var(--accent); padding: 1rem 1.25rem; background: rgba(195,157,84,.12); color: #4f4a3f; font-size: .9rem; line-height: 1.6; }
-        .gallery { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 120px; gap: 1.25rem; max-width: 1400px; margin: auto; padding: 0 clamp(1.25rem, 5vw, 4rem) 6rem; }
+        h1 { max-width: 850px; margin: .75rem 0 1rem; font-family: 'Playfair Display', serif; font-size: clamp(2.35rem, 4.6vw, 4.25rem); font-weight: 500; line-height: 1.08; letter-spacing: -.015em; }
+        .intro p { max-width: 620px; color: var(--muted); font-size: 1rem; line-height: 1.8; }
+        .demo-note { max-width: 620px; margin-top: 1.5rem; border-left: 3px solid var(--accent); padding: 1rem 1.25rem; background: rgba(195,157,84,.12); color: #4f4a3f; font-size: .9rem; line-height: 1.6; }
+        .gallery { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 120px; gap: .75rem; max-width: calc(1200px + 2 * clamp(1.25rem, 5vw, 4rem)); margin: auto; padding: 0 clamp(1.25rem, 5vw, 4rem) clamp(4rem, 7vw, 6rem); }
         figure { position: relative; overflow: hidden; margin: 0; background: #d8d4ca; }
         figure:nth-child(1) { grid-column: span 7; grid-row: span 5; }
         figure:nth-child(2) { grid-column: span 5; grid-row: span 3; margin-top: 4rem; }
@@ -42,12 +42,13 @@
         figure:nth-child(4) { grid-column: span 7; grid-row: span 4; margin-top: -2rem; }
         img.photo { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease, filter .35s ease; }
         figure:hover img.photo { filter: brightness(.84); transform: scale(1.015); }
-        .footer { max-width: 1200px; margin: auto; border-top: 1px solid #d8d4ca; padding: 2rem clamp(1.25rem, 5vw, 4rem); color: var(--muted); font-size: .8rem; }
+        .footer { width: calc(100% - 2 * clamp(1.25rem, 5vw, 4rem)); max-width: 1200px; margin: 0 auto; border-top: 1px solid #d8d4ca; padding: 2rem 0; color: var(--muted); font-size: .8rem; }
         @media (max-width: 800px) {
             .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 180px; }
             figure:nth-child(1), figure:nth-child(4) { grid-column: span 2; }
             figure:nth-child(2), figure:nth-child(3) { grid-column: span 1; margin-top: 0; }
         }
+        @media (max-width: 700px) { .logo { width: 3.5rem; } }
         @media (max-width: 550px) {
             .gallery { display: block; }
             figure { margin: 0 0 1.25rem !important; aspect-ratio: 4 / 3; }
