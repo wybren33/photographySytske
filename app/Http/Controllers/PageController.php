@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Page;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class PageController extends Controller
 {
@@ -58,6 +59,11 @@ class PageController extends Controller
 
     public function destroy(Page $page)
     {
+        // Verwijder ook de fotobestanden, niet alleen de databaseregels.
+        foreach ($page->products as $product) {
+            Storage::disk()->delete(array_filter([$product->image, $product->thumbnail]));
+        }
+
         $page->delete();
 
         return redirect()->route('pages.create')->with('success', 'Page deleted successfully.');

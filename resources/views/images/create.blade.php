@@ -52,7 +52,7 @@
                     <div>
                         <label for="image" class="block text-sm font-semibold text-gray-100">Images <span class="text-cyan-300">*</span></label>
                         <input type="file" name="image[]" id="image" accept="image/jpeg,image/png,image/gif" multiple required aria-describedby="image-help image-error" @error('image.*') aria-invalid="true" @enderror class="mt-2 block w-full cursor-pointer rounded-lg border border-gray-600 bg-gray-900 text-sm text-gray-300 file:mr-4 file:border-0 file:border-r file:border-gray-600 file:bg-gray-700 file:px-4 file:py-3 file:font-semibold file:text-gray-100 hover:file:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-300/70">
-                        <p id="image-help" class="mt-2 text-sm text-gray-400">JPEG-, PNG- of GIF-bestanden. Je kunt meerdere foto’s tegelijk selecteren.</p>
+                        <p id="image-help" class="mt-2 text-sm text-gray-400">JPEG-, PNG- of GIF-bestanden van maximaal 25 MB per foto. Je kunt meerdere foto’s tegelijk selecteren.</p>
                         @error('image.*')<p id="image-error" class="mt-2 text-sm font-medium text-red-300">{{ $message }}</p>@enderror
                     </div>
 

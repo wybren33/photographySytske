@@ -9,7 +9,7 @@ class Page extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'description', 'password'];
+    protected $fillable = ['title', 'content', 'password'];
 
     public function products()
     {

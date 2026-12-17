@@ -2,14 +2,15 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TestController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\ImageController;
 
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
+
+Route::redirect('/home', '/', 301);
 
 Route::get('/voorbeeldcollectie', function () {
     return view('example-collection');
@@ -22,8 +23,6 @@ Route::get('/sitemap.xml', function () {
 Route::get('/robots.txt', function () {
     return response("User-agent: *\nDisallow: /dashboard\nDisallow: /pages\nDisallow: /images\nDisallow: /profile\nDisallow: /media\nDisallow: /page/\nSitemap: " . route('sitemap') . "\n", 200, ['Content-Type' => 'text/plain']);
 });
-
-Route::get('/home', [TestController::class, 'index'])->name('home');
 
 Route::get('/dashboard', function () {
     $pages = \App\Models\Page::withCount('products')->latest()->get();
@@ -52,6 +51,7 @@ Route::post('/page/{pageId}/verify', [TemplateController::class, 'verifyPassword
     ->name('template.verify');
 
 Route::get('/media/{product}', [ImageController::class, 'serve'])->name('media.show');
+Route::get('/media/{product}/thumb', [ImageController::class, 'serveThumbnail'])->name('media.thumb');
 
 Route::middleware('auth')->group(function () {
     // Page management routes

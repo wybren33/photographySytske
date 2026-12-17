@@ -1,0 +1,71 @@
+<?php
+
+use App\Models\Page;
+use App\Models\Product;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+
+test('homepage staat op / en /home stuurt door', function () {
+    $this->get('/')->assertOk()->assertSee('<link rel="canonical" href="'.url('/').'">', false);
+    $this->get('/home')->assertRedirect('/')->assertStatus(301);
+});
+
+test('gestructureerde data is geldige JSON', function () {
+    $html = $this->get('/')->getContent();
+
+    preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
+
+    expect(json_decode($matches[1] ?? '', true))->toMatchArray(['@type' => 'ProfessionalService']);
+});
+
+test('seeder maakt lokaal het testaccount aan', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $this->post('/login', ['email' => 'test@example.com', 'password' => 'admin'])
+        ->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticated();
+});
+
+test('seeder maakt in productie geen testaccount aan', function () {
+    $this->app['env'] = 'production';
+
+    (new DatabaseSeeder)->run();
+
+    expect(User::where('email', 'test@example.com')->exists())->toBeFalse();
+});
+
+test('upload maakt een verkleinde thumbnail', function () {
+    Storage::fake();
+    $page = Page::create(['title' => 'Bruiloft', 'content' => 'Test', 'password' => Hash::make('geheim123')]);
+
+    $this->actingAs(User::factory()->create())
+        ->post('/images', ['page_id' => $page->id, 'image' => [UploadedFile::fake()->image('groot.jpg', 3000, 2000)]])
+        ->assertRedirect(route('images.page', $page->id));
+
+    $product = Product::first();
+    expect($product->thumbnail)->not->toBeNull();
+    Storage::assertExists($product->thumbnail);
+
+    [$width, $height] = getimagesizefromstring(Storage::get($product->thumbnail));
+    expect($width)->toBe(1200)->and($height)->toBe(800);
+});
+
+test('privéfoto\'s vereisen het wachtwoord', function () {
+    Storage::fake();
+    Storage::put('page-content/foto.jpg', UploadedFile::fake()->image('foto.jpg')->getContent());
+    $page = Page::create(['title' => 'Bruiloft', 'content' => 'Test', 'password' => Hash::make('geheim123')]);
+    $product = new Product();
+    $product->page_id = $page->id;
+    $product->image = 'page-content/foto.jpg';
+    $product->save();
+
+    $this->get(route('media.thumb', $product))->assertRedirect(route('template.show', $page->id));
+
+    $this->post(route('template.verify', $page->id), ['password' => 'geheim123']);
+
+    $this->get(route('media.thumb', $product))->assertOk()->assertHeader('Cache-Control', 'max-age=604800, private');
+    $this->get(route('template.show', $page->id))->assertOk()->assertSee(route('media.thumb', $product), false);
+});

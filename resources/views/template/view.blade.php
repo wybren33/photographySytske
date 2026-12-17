@@ -5,11 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $page->title }} - Sytske Puister Fotografie.">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" href="{{ asset('img/homepage/Logo_Sytske_wit.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,700,0,200">
+    @include('partials.public-head')
     <title>{{ $page->title }} | Sytske Puister Fotografie</title>
     <style>
         :root { --ink: #101414; --paper: #f0ede7; --muted: #666b65; --accent: #c39d54; --line: #d8d4ca; }
@@ -27,6 +23,9 @@
         .logo img { display: block; width: 100%; height: auto; }
         .menu-toggle { display: none; border: 1px solid rgba(255,255,255,.25); background: transparent; color: white; padding: .55rem .7rem; cursor: pointer; }
         .menu-toggle:focus-visible, .nav-link:focus-visible, .gallery-button:focus-visible, .lightbox-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+        .menu-icon .menu-icon-close { display: none; }
+        .menu-toggle[aria-expanded="true"] .menu-icon-open { display: none; }
+        .menu-toggle[aria-expanded="true"] .menu-icon-close { display: inline; }
         .nav-list { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.75rem); margin: 0; padding: 0; list-style: none; }
         .nav-link { position: relative; color: white; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
         .nav-link::after { position: absolute; right: 0; bottom: -.45rem; left: 0; height: 1px; background: var(--accent); content: ''; transform: scaleX(0); transition: transform .25s ease; }
@@ -41,8 +40,6 @@
         .gallery-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; text-align: left; }
         .gallery-image { display: block; width: 100%; height: auto; background: #dad6ce; transition: filter .35s ease, transform .35s ease; }
         .gallery-button:hover .gallery-image { filter: brightness(.82); transform: scale(1.015); }
-        .gallery-caption { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; color: white; font-size: .72rem; font-weight: 700; letter-spacing: .12em; opacity: 0; text-shadow: 0 1px 8px rgba(0,0,0,.8); text-transform: uppercase; transition: opacity .3s ease; pointer-events: none; }
-        .gallery-button:hover + .gallery-caption, .gallery-button:focus-visible + .gallery-caption { opacity: 1; }
         .empty-gallery { border: 1px dashed #bcb7ac; padding: 4rem 1.5rem; color: var(--muted); text-align: center; }
         .site-footer { display: flex; justify-content: space-between; max-width: 1200px; margin: auto; padding: 2rem clamp(1.25rem, 5vw, 4rem); border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
         .lightbox { position: fixed; z-index: 50; inset: 0; display: none; align-items: center; justify-content: center; padding: 4rem 1.25rem 2rem; background: rgba(10, 13, 13, .94); }
@@ -50,6 +47,13 @@
         .lightbox-image { max-width: min(1200px, 95vw); max-height: 85vh; object-fit: contain; }
         .lightbox-close { position: absolute; top: 1.25rem; right: 1.25rem; border: 1px solid rgba(255,255,255,.35); background: transparent; color: white; padding: .5rem .75rem; cursor: pointer; }
         .lightbox-caption { position: absolute; bottom: 1rem; color: #ddd; font-size: .8rem; }
+        .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); border: 1px solid rgba(255,255,255,.35); background: rgba(10,13,13,.6); color: white; width: 3rem; height: 3rem; font-size: 1.4rem; cursor: pointer; }
+        .lightbox-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+        .lightbox-prev { left: 1rem; }
+        .lightbox-next { right: 1rem; }
+        .lightbox-download { position: absolute; top: 1.25rem; left: 1.25rem; border: 1px solid rgba(255,255,255,.35); color: white; padding: .5rem .75rem; font-size: .85rem; text-decoration: none; }
+        .lightbox-download:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+        body.lightbox-open { overflow: hidden; }
         @media (max-width: 800px) { .gallery { column-count: 2; } }
         @media (max-width: 600px) {
             .menu-toggle { display: inline-flex; align-items: center; }
@@ -68,17 +72,17 @@
     </style>
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to gallery</a>
+    <a class="skip-link" href="#main-content">Naar de foto’s</a>
     <header class="site-header">
         <div class="nav-bar">
-            <a class="logo" href="{{ route('home') }}" aria-label="Sytske Puister Photography home">
-                <img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Photography">
+            <a class="logo" href="{{ route('home') }}" aria-label="Sytske Puister Fotografie, naar de homepage">
+                <img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Fotografie" width="480" height="430">
             </a>
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">
-                <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-                <span class="sr-only">Open navigation</span>
+                @include('partials.menu-icon')
+                <span class="sr-only">Menu openen</span>
             </button>
-            <nav id="main-navigation" aria-label="Main navigation">
+            <nav id="main-navigation" aria-label="Hoofdmenu">
                 <ul class="nav-list">
                     <li><a class="nav-link" href="{{ route('home') }}">Home</a></li>
                     <li><a class="nav-link" href="{{ route('example.collection') }}">Voorbeeldcollectie</a></li>
@@ -96,13 +100,13 @@
             @endif
         </section>
 
-        <section class="gallery-wrap" aria-label="{{ $page->title }} photo gallery">
+        <section class="gallery-wrap" aria-label="Foto’s uit {{ $page->title }}">
             @if($page->products->isNotEmpty())
                 <div class="gallery">
                     @foreach ($page->products as $image)
                         <figure class="gallery-item">
-                            <button class="gallery-button" type="button" data-lightbox-image="{{ route('media.show', $image) }}" aria-label="Bekijk foto {{ $loop->iteration }} op volledig scherm">
-                                <img class="gallery-image" src="{{ route('media.show', $image) }}" alt="Foto {{ $loop->iteration }} uit {{ $page->title }}" loading="lazy">
+                            <button class="gallery-button" type="button" data-lightbox-image="{{ route('media.show', $image) }}" data-lightbox-index="{{ $loop->index }}" aria-label="Bekijk foto {{ $loop->iteration }} van {{ $loop->count }} op volledig scherm">
+                                <img class="gallery-image" src="{{ route('media.thumb', $image) }}" alt="Foto {{ $loop->iteration }} uit {{ $page->title }}" @if($loop->index >= 3) loading="lazy" @endif decoding="async">
                             </button>
                         </figure>
                     @endforeach
@@ -114,14 +118,17 @@
     </main>
 
     <footer class="site-footer">
-        <span>&copy; {{ now()->year }} Sytske Puister Photography</span>
+        <span>&copy; {{ now()->year }} Sytske Puister Fotografie</span>
         <span>{{ $page->title }}</span>
     </footer>
 
-    <div class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
-        <button class="lightbox-close" type="button" aria-label="Close image viewer">Close</button>
-        <img class="lightbox-image" src="" alt="">
-        <p id="lightbox-caption" class="lightbox-caption">Foto uit de collectie</p>
+    <div class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+        <a class="lightbox-download" href="#" download>Download origineel</a>
+        <button class="lightbox-close" type="button" aria-label="Fotoweergave sluiten">Sluiten</button>
+        <button class="lightbox-nav lightbox-prev" type="button" aria-label="Vorige foto">&larr;</button>
+        <img class="lightbox-image" alt="">
+        <button class="lightbox-nav lightbox-next" type="button" aria-label="Volgende foto">&rarr;</button>
+        <p id="lightbox-caption" class="lightbox-caption" aria-live="polite">Foto uit de collectie</p>
     </div>
 
     <script>
@@ -139,29 +146,72 @@
             menuButton.querySelector('.material-symbols-rounded').textContent = isOpen ? 'close' : 'menu';
         });
 
-        document.querySelectorAll('[data-lightbox-image]').forEach((button) => {
-            button.addEventListener('click', () => {
-                lastFocusedElement = document.activeElement;
-                lightboxImage.src = button.dataset.lightboxImage;
-                lightboxImage.alt = 'Foto uit de collectie';
-                lightboxCaption.textContent = 'Foto uit de collectie';
-                lightbox.classList.add('is-open');
-                closeLightbox.focus();
-            });
-        });
+        const lightboxButtons = Array.from(document.querySelectorAll('[data-lightbox-image]'));
+        const previousButton = document.querySelector('.lightbox-prev');
+        const nextButton = document.querySelector('.lightbox-next');
+        const downloadLink = document.querySelector('.lightbox-download');
+        let currentIndex = 0;
+
+        function showImage(index) {
+            currentIndex = (index + lightboxButtons.length) % lightboxButtons.length;
+            const source = lightboxButtons[currentIndex].dataset.lightboxImage;
+            const label = `Foto ${currentIndex + 1} van ${lightboxButtons.length}`;
+            lightboxImage.src = source;
+            lightboxImage.alt = label;
+            lightboxCaption.textContent = label;
+            downloadLink.href = source;
+            previousButton.hidden = nextButton.hidden = lightboxButtons.length < 2;
+        }
+
+        function openLightbox(index) {
+            lastFocusedElement = document.activeElement;
+            showImage(index);
+            lightbox.hidden = false;
+            lightbox.classList.add('is-open');
+            document.body.classList.add('lightbox-open');
+            closeLightbox.focus();
+        }
 
         function hideLightbox() {
             lightbox.classList.remove('is-open');
-            lightboxImage.src = '';
+            lightbox.hidden = true;
+            document.body.classList.remove('lightbox-open');
+            lightboxImage.removeAttribute('src');
             lastFocusedElement?.focus();
         }
 
+        lightboxButtons.forEach((button, index) => {
+            button.addEventListener('click', () => openLightbox(index));
+        });
+
+        previousButton.addEventListener('click', () => showImage(currentIndex - 1));
+        nextButton.addEventListener('click', () => showImage(currentIndex + 1));
         closeLightbox.addEventListener('click', hideLightbox);
         lightbox.addEventListener('click', (event) => {
             if (event.target === lightbox) hideLightbox();
         });
+
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && lightbox.classList.contains('is-open')) hideLightbox();
+            if (!lightbox.classList.contains('is-open')) return;
+
+            if (event.key === 'Escape') hideLightbox();
+            if (event.key === 'ArrowLeft') showImage(currentIndex - 1);
+            if (event.key === 'ArrowRight') showImage(currentIndex + 1);
+
+            // Houd de focus binnen de fotoweergave.
+            if (event.key === 'Tab') {
+                const focusable = Array.from(lightbox.querySelectorAll('a[href], button')).filter((element) => !element.hidden);
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
         });
     </script>
 </body>

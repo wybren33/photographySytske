@@ -11,7 +11,7 @@ class TemplateController extends Controller
     public function show($pageId)
     {
         $page = Page::where('id', $pageId)->with(['products' => function ($query) {
-            $query->orderBy('image', 'asc');
+            $query->orderBy('id');
         }])->firstOrFail();
 
         // Check if the page has a password and if the session doesn't already indicate access
@@ -20,9 +20,7 @@ class TemplateController extends Controller
             return view('password_entry', compact('page')); // Ensure you have a 'password_entry' view
         }
 
-        $pages = Page::all();
-
-        return view('template.view', compact('page', 'pages'));
+        return view('template.view', compact('page'));
     }
 
     public function verifyPassword(Request $request, $pageId)
@@ -42,7 +40,7 @@ class TemplateController extends Controller
             return redirect()->action([TemplateController::class, 'show'], ['pageid' => $pageId]);
         } else {
             // Password is incorrect, redirect back with error
-            return back()->withErrors(['password' => 'The password is incorrect.']);
+            return back()->withErrors(['password' => 'Het wachtwoord klopt niet.']);
         }
     }
 }

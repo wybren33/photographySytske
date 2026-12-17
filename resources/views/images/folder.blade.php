@@ -37,7 +37,7 @@
                                 @foreach($images as $image)
                                     <article class="overflow-hidden rounded-xl border border-gray-700 bg-gray-900">
                                         <div class="relative aspect-[4/3]">
-                                            <img src="{{ route('media.show', $image) }}" alt="Foto uit de collectie {{ $page->title }}" class="h-full w-full object-cover">
+                                            <img src="{{ route('media.thumb', $image) }}" alt="Foto uit de collectie {{ $page->title }}" class="h-full w-full object-cover" loading="lazy">
                                             <label for="image-{{ $image->id }}" class="absolute left-3 top-3 rounded-lg bg-gray-950/80 p-2 shadow">
                                                 <span class="sr-only">Selecteer foto {{ $loop->iteration }}</span>
                                                 <input id="image-{{ $image->id }}" type="checkbox" name="selected_images[]" value="{{ $image->id }}" class="image-checkbox h-4 w-4 rounded border-gray-500 bg-gray-900 text-cyan-400 focus:ring-2 focus:ring-cyan-300">

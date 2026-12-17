@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Page;
+use App\Support\Thumbnailer;
+use Symfony\Component\HttpFoundation\Response;
 
 class ImageController extends Controller
 {
@@ -37,12 +39,12 @@ class ImageController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, Thumbnailer $thumbnailer)
     {
         $request->validate([
             'page_id' => 'required|integer|exists:pages,id',
             'image' => 'required|array|min:1',
-            'image.*' => 'required|image|mimes:jpeg,png,jpg,gif',
+            'image.*' => 'required|image|mimes:jpeg,png,jpg,gif|max:25600',
         ]);
 
         foreach ($request->image as $image) {
@@ -51,6 +53,7 @@ class ImageController extends Controller
             $product = new Product();
             $product->page_id = $request->page_id;
             $product->image = $imagePath;
+            $product->thumbnail = $thumbnailer->make($imagePath, $image->getRealPath());
             $product->save();
         }
 
@@ -64,22 +67,6 @@ class ImageController extends Controller
         }
 
         return redirect($redirectUrl)->with('success', 'Images uploaded successfully.');
-    }
-
-    public function destroy(Product $product)
-    {
-        Storage::disk()->delete($product->image);
-
-        $legacyImagePath = public_path($product->image);
-        if (file_exists($legacyImagePath)) {
-            unlink($legacyImagePath);
-        }
-
-        // Delete the product record from the database
-        $product->delete();
-
-        // Redirect back with a success message
-        return redirect()->route('images.page', $product->page_id)->with('success', 'Image deleted successfully.');
     }
 
     public function bulkDelete(Request $request)
@@ -99,7 +86,7 @@ class ImageController extends Controller
         $images = $imagesQuery->get();
 
         foreach ($images as $image) {
-            Storage::disk()->delete($image->image);
+            Storage::disk()->delete(array_filter([$image->image, $image->thumbnail]));
 
             $legacyImagePath = public_path($image->image);
             if (file_exists($legacyImagePath)) {
@@ -118,19 +105,36 @@ class ImageController extends Controller
 
     public function serve(Product $product)
     {
+        return $this->respondWithImage($product, $product->image);
+    }
+
+    public function serveThumbnail(Product $product)
+    {
+        $path = $product->thumbnail && Storage::disk()->exists($product->thumbnail)
+            ? $product->thumbnail
+            : $product->image;
+
+        return $this->respondWithImage($product, $path);
+    }
+
+    private function respondWithImage(Product $product, string $path): Response
+    {
         $page = $product->page;
 
         if ($page->password && ! Auth::check() && ! session()->get('page_access_' . $page->id)) {
             return redirect()->route('template.show', $page->id);
         }
 
-        if (Storage::disk()->exists($product->image)) {
-            return Storage::disk()->response($product->image);
+        // Privéfoto's: alleen in de browser cachen, niet in gedeelde caches.
+        $headers = ['Cache-Control' => 'private, max-age=604800'];
+
+        if (Storage::disk()->exists($path)) {
+            return Storage::disk()->response($path, null, $headers);
         }
 
-        $legacyImagePath = public_path($product->image);
+        $legacyImagePath = public_path($path);
         abort_unless(file_exists($legacyImagePath), 404);
 
-        return response()->file($legacyImagePath);
+        return response()->file($legacyImagePath, $headers);
     }
 }

@@ -1,22 +1,32 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sytske Puister Fotografie
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Website met besloten online fotocollecties. Klanten openen hun collectie via een persoonlijke link en een wachtwoord; Sytske beheert collecties en foto's via het dashboard.
+
+## Lokaal ontwikkelen
+
+```sh
+composer install
+npm install && npm run build
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+
+De seeder maakt lokaal het testaccount **test@example.com** met wachtwoord **admin** aan (opnieuw draaien zet het wachtwoord terug). In productie doet de seeder niets: daar maak je een account aan met `php artisan admin:create`.
 
 ## Productie publiceren
 
-1. Zorg voor PHP met de extensies `fileinfo`, `pdo_mysql`, `mbstring`, `openssl` en `session`.
-2. Kopieer `.env.example` naar `.env` en vul `APP_URL`, `APP_KEY` en de productie-database in.
-3. Gebruik `APP_ENV=production` en `APP_DEBUG=false`.
-4. Installeer dependencies met `composer install --no-dev --optimize-autoloader`.
-5. Voer `php artisan migrate --force` uit.
-6. Voer `php artisan optimize` en `npm run build` uit.
-7. Zet de webserver-root op de map `public` en geef `storage` en `bootstrap/cache` schrijfrechten.
-8. De uploadinstellingen in `public/.user.ini` ondersteunen grote fotobestanden. Herstart PHP-FPM of de webserver na wijzigingen aan deze instellingen.
+1. Zorg voor PHP met de extensies `fileinfo`, `gd`, `exif`, `pdo_mysql`, `mbstring`, `openssl` en `session`.
+2. Gebruik PHP 8.3 of hoger.
+3. Kopieer `.env.example` naar `.env` en vul `APP_URL`, `APP_KEY` en de productie-database in.
+4. Gebruik `APP_ENV=production` en `APP_DEBUG=false`.
+5. Installeer dependencies met `composer install --no-dev --optimize-autoloader`.
+6. Voer `php artisan migrate --force` uit.
+7. Voer `php artisan optimize` en `npm run build` uit.
+8. Zet de webserver-root op de map `public` en geef `storage` en `bootstrap/cache` schrijfrechten.
+9. Foto's mogen maximaal 25 MB per bestand zijn. Zet `upload_max_filesize` en `post_max_size` in PHP minstens zo hoog (bij eigen hosting bijvoorbeeld via een `public/.user.ini`, die niet in Git staat).
+10. Maak een beheerdersaccount aan met `php artisan admin:create jouw@email.nl` (registreren via de site is uitgeschakeld).
+11. Maak thumbnails voor foto's die al geüpload waren: `php artisan media:thumbnails`.
 
 Klantcollecties worden niet publiek opgesomd. Deel vanuit het dashboard de persoonlijke collectie-link en stuur het wachtwoord via een apart kanaal.
 
@@ -25,7 +35,7 @@ Klantcollecties worden niet publiek opgesomd. Deel vanuit het dashboard de perso
 Na het koppelen van deze GitHub-repository aan Laravel Cloud moeten de volgende eenmalige instellingen in de Cloud-environment worden gedaan:
 
 1. Koppel een Laravel MySQL- of PostgreSQL-database. SQLite is op Laravel Cloud niet beschikbaar.
-2. Koppel een object-storage bucket. Laravel Cloud injecteert dan `FILESYSTEM_DISK` en de bijbehorende S3-gegevens; uploads worden daardoor persistent opgeslagen.
+2. Koppel een object-storage bucket met zichtbaarheid **Private** (de foto's gaan altijd via de app met wachtwoordcontrole) en zet hem als default disk. Laravel Cloud injecteert dan `FILESYSTEM_DISK` en de bijbehorende S3-gegevens; uploads worden daardoor persistent opgeslagen.
 3. Voeg deze build commands toe:
 
    ```sh
@@ -43,62 +53,6 @@ Na het koppelen van deze GitHub-repository aan Laravel Cloud moeten de volgende 
 
 5. Stel in de environment variables minimaal `APP_KEY`, `APP_URL`, `APP_ENV=production` en `APP_DEBUG=false` in. Cloud levert de database- en bucketvariabelen na het koppelen.
 
+Na de eerste deploy: open in Cloud de Commands-console en voer `php artisan admin:create jouw@email.nl --password="een-sterk-wachtwoord"` uit (de console is niet interactief). Heb je al foto's geüpload, voer dan ook `php artisan media:thumbnails` uit.
+
 De applicatie gebruikt lokaal de `local` filesystem-disk, maar gebruikt op Cloud automatisch de door de bucket ingestelde disk. De media-route blijft de toegangscontrole voor privécollecties toepassen.
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

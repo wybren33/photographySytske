@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Toegang tot privécollectie</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/homepage/Logo_Sytske_wit.png') }}">
+    <title>Toegang tot privécollectie | Sytske Puister Fotografie</title>
+    <meta name="robots" content="noindex, nofollow">
+    @include('partials.public-head')
     <style>
         body {
             background-color: #f0ede7;
@@ -54,11 +55,12 @@
         button {
             background-color: #c39d54;
             color: #101414;
-            color: #fff;
+            font-weight: 700;
             border: none;
             padding: 12px 20px;
             cursor: pointer;
             border-radius: 5px;
+            font-family: inherit;
             transition: background-color 0.3s;
         }
 
@@ -69,6 +71,11 @@
         input:focus, button:focus { outline: 3px solid #e0c27f; outline-offset: 2px; }
 
         .error { color: #ffb4ab; }
+
+        .logo { display: block; width: 6rem; margin: 0 auto 1.5rem; }
+        .logo img { display: block; width: 100%; height: auto; }
+        .back { display: block; margin-top: 1.25rem; color: #c8c8c0; font-size: .9rem; }
+        body { font-family: 'DM Sans', Arial, sans-serif; }
     </style>
 </head>
 
@@ -76,12 +83,14 @@
 
     <form method="POST" action="{{ route('template.verify', ['pageId' => $page->id]) }}">
         @csrf
+        <a class="logo" href="{{ route('home') }}"><img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Fotografie, naar de homepage" width="480" height="430"></a>
         <h1>Toegang tot je privécollectie</h1>
         <p>Voer het wachtwoord in dat je hebt ontvangen om de foto’s te bekijken.</p>
         @error('password')<p class="error" role="alert">{{ $message }}</p>@enderror
         <label for="password">Wachtwoord</label>
-        <input type="password" name="password" id="password" required>
+        <input type="password" name="password" id="password" autocomplete="current-password" required autofocus>
         <button type="submit">Collectie openen</button>
+        <a class="back" href="{{ route('home') }}">&larr; Terug naar de homepage</a>
     </form>
 
 </body>

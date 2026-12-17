@@ -113,7 +113,7 @@
                     <div class="divide-y divide-gray-700">
                         @forelse($images as $image)
                             <div class="flex items-center gap-4 px-6 py-4">
-                                <img src="{{ route('media.show', $image) }}" alt="Foto uit {{ $image->page?->title ?? 'de collectie' }}" class="h-14 w-20 shrink-0 rounded-lg border border-gray-600 object-cover">
+                                <img src="{{ route('media.thumb', $image) }}" loading="lazy" alt="Foto uit {{ $image->page?->title ?? 'de collectie' }}" class="h-14 w-20 shrink-0 rounded-lg border border-gray-600 object-cover">
                                 <div class="min-w-0">
                                     <p class="truncate font-semibold text-white">Foto {{ $loop->iteration }}</p>
                                     <p class="mt-1 truncate text-sm text-gray-400">{{ $image->page?->title ?? 'Geen collectie toegewezen' }}</p>

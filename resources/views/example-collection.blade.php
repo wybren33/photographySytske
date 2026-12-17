@@ -3,30 +3,32 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Bekijk een voorbeeld van een privé foto collectie van Sytske Puister Photography.">
+    <meta name="description" content="Bekijk een voorbeeld van een besloten fotocollectie van Sytske Puister Fotografie.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ route('example.collection') }}">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Sytske Puister Fotografie">
+    <meta property="og:locale" content="nl_NL">
     <meta property="og:title" content="Voorbeeldcollectie | Sytske Puister Fotografie">
     <meta property="og:description" content="Bekijk hoe een besloten fotocollectie voor klanten eruitziet.">
     <meta property="og:url" content="{{ route('example.collection') }}">
     <meta property="og:image" content="{{ asset('img/homepage/Photo1.JPG') }}">
-    <link rel="icon" type="image/png" href="{{ asset('img/homepage/Logo_Sytske_wit.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    @include('partials.public-head')
     <title>Voorbeeldcollectie | Sytske Puister Fotografie</title>
     <style>
         :root { --ink: #101414; --paper: #f0ede7; --muted: #666b65; --accent: #c39d54; }
         * { box-sizing: border-box; }
         body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'DM Sans', sans-serif; }
         a { color: inherit; }
+        .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 20; background: var(--accent); color: var(--ink); padding: .75rem 1rem; font-weight: 700; }
+        .skip-link:focus { top: 1rem; }
         .header { background: var(--ink); padding: 1rem clamp(1.25rem, 5vw, 5rem); }
         .nav { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: auto; }
         .logo { width: 7rem; }
-        .logo img { display: block; width: 100%; }
+        .logo img { display: block; width: 100%; height: auto; }
         .back { color: white; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; }
         .back:hover { color: var(--accent); }
+        .logo:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
         .intro { max-width: 1200px; margin: auto; padding: clamp(4rem, 9vw, 7rem) clamp(1.25rem, 5vw, 4rem) 3rem; }
         .eyebrow { color: #9b7737; font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
         h1 { max-width: 850px; margin: 1rem 0; font-family: 'Playfair Display', serif; font-size: clamp(3rem, 8vw, 7rem); font-weight: 500; line-height: .95; }
@@ -54,26 +56,27 @@
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Naar de inhoud</a>
     <header class="header">
         <div class="nav">
-            <a class="logo" href="{{ route('home') }}" aria-label="Terug naar home"><img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Photography"></a>
-            <a class="back" href="{{ route('home') }}">&larr; Back to home</a>
+            <a class="logo" href="{{ route('home') }}" aria-label="Terug naar home"><img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Fotografie" width="480" height="430"></a>
+            <a class="back" href="{{ route('home') }}">&larr; Terug naar home</a>
         </div>
     </header>
-    <main>
+    <main id="main-content">
         <section class="intro">
             <div class="eyebrow">Voorbeeldcollectie</div>
             <h1>Een privégalerij voor jullie.</h1>
             <p>Een voorbeeld van de ervaring: een zorgvuldig opgebouwde collectie die jullie groep opent via een persoonlijke link en wachtwoord.</p>
             <div class="demo-note"><strong>Voorbeeld.</strong> Deze pagina laat zien hoe een collectie eruitziet. Jullie persoonlijke collectie wordt nooit openbaar vermeld en is beschermd met een eigen wachtwoord.</div>
         </section>
-        <section class="gallery" aria-label="Example collection images">
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
-            <figure><img class="photo" src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Voorbeeldfoto uit een fotocollectie"></figure>
+        <section class="gallery" aria-label="Voorbeeldfoto’s">
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Dansgroep op het podium in bundels spotlicht" width="1620" height="1080" decoding="async"></figure>
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Vier dansers knielen op een donker podium in warm tegenlicht" width="1620" height="1080" decoding="async"></figure>
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Close-up van berijpt gras in het ochtendlicht" width="1600" height="1067" loading="lazy" decoding="async"></figure>
+            <figure><img class="photo" src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Zonsondergang met goudkleurige wolken boven een donkere bosrand" width="1600" height="1067" loading="lazy" decoding="async"></figure>
         </section>
     </main>
-    <footer class="footer">&copy; {{ now()->year }} Sytske Puister Photography</footer>
+    <footer class="footer">&copy; {{ now()->year }} Sytske Puister Fotografie</footer>
 </body>
 </html>

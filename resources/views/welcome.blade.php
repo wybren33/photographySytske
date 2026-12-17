@@ -6,21 +6,21 @@
     <meta name="description" content="Sytske Puister Fotografie maakt persoonlijke fotocollecties en besloten online galerijen voor families en groepen.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ route('home') }}">
+    <link rel="preload" as="image" href="{{ asset('img/homepage/Photo1.JPG') }}" fetchpriority="high">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Sytske Puister Fotografie">
     <meta property="og:title" content="Sytske Puister Fotografie | Besloten fotocollecties">
     <meta property="og:description" content="Persoonlijke fotocollecties voor genodigden en hun families.">
     <meta property="og:url" content="{{ route('home') }}">
     <meta property="og:image" content="{{ asset('img/homepage/Photo1.JPG') }}">
+    <meta property="og:image:width" content="1620">
+    <meta property="og:image:height" content="1080">
+    <meta property="og:locale" content="nl_NL">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Sytske Puister Fotografie | Besloten fotocollecties">
     <meta name="twitter:description" content="Persoonlijke fotocollecties voor genodigden en hun families.">
     <meta name="twitter:image" content="{{ asset('img/homepage/Photo1.JPG') }}">
-    <link rel="icon" type="image/png" href="{{ asset('img/homepage/Logo_Sytske_wit.png') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,700,0,200">
+    @include('partials.public-head')
     <title>Sytske Puister Fotografie</title>
     <style>
         :root {
@@ -44,6 +44,9 @@
         .logo img { display: block; width: 100%; height: auto; }
         .menu-toggle { display: none; border: 1px solid var(--line); background: rgba(16, 20, 20, .45); color: white; padding: .6rem .75rem; cursor: pointer; }
         .menu-toggle:focus-visible, .nav-link:focus-visible, .button:focus-visible, .story-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+        .menu-icon .menu-icon-close { display: none; }
+        .menu-toggle[aria-expanded="true"] .menu-icon-open { display: none; }
+        .menu-toggle[aria-expanded="true"] .menu-icon-close { display: inline; }
         .nav-list { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.75rem); margin: 0; padding: 0; list-style: none; }
         .nav-link { position: relative; color: white; font-size: .82rem; font-weight: 600; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; }
         .nav-link::after { position: absolute; right: 0; bottom: -.5rem; left: 0; height: 1px; background: var(--accent); content: ''; transform: scaleX(0); transform-origin: right; transition: transform .25s ease; }
@@ -114,18 +117,18 @@
             'description' => 'Persoonlijke fotocollecties en besloten online galerijen voor families en groepen.',
         ];
     @endphp
-    <script type="application/ld+json">{{ json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}</script>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    <a class="skip-link" href="#main-content">Naar de inhoud</a>
     <header class="site-header">
         <div class="nav-bar">
-            <a class="logo" href="{{ route('home') }}" aria-label="Sytske Puister Photography home">
-                <img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Photography">
+            <a class="logo" href="{{ route('home') }}" aria-label="Sytske Puister Fotografie, naar de homepage">
+                <img src="{{ asset('img/homepage/Logo_Sytske_wit.png') }}" alt="Sytske Puister Fotografie" width="480" height="430">
             </a>
             <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation">
-                <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-                <span class="sr-only">Open navigation</span>
+                @include('partials.menu-icon')
+                <span class="sr-only">Menu openen</span>
             </button>
-            <nav id="main-navigation" aria-label="Main navigation">
+            <nav id="main-navigation" aria-label="Hoofdmenu">
                 <ul class="nav-list">
                     <li><a class="nav-link" href="{{ route('home') }}">Home</a></li>
                     <li><a class="nav-link" href="{{ route('example.collection') }}">Voorbeeldcollectie</a></li>
@@ -158,10 +161,10 @@
                 <p>Een paar beelden om de sfeer en aandacht voor detail te ervaren.</p>
             </div>
             <div class="gallery">
-                <figure><img src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
-                <figure><img src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
-                <figure><img src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
-                <figure><img src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Sfeerbeeld van Sytske Puister Fotografie"></figure>
+                <figure><img src="{{ asset('img/homepage/Photo2.JPG') }}" alt="Vier dansers knielen op een donker podium in warm tegenlicht" width="1620" height="1080" loading="lazy" decoding="async"></figure>
+                <figure><img src="{{ asset('img/homepage/Photo3.JPG') }}" alt="Close-up van berijpt gras in het ochtendlicht" width="1600" height="1067" loading="lazy" decoding="async"></figure>
+                <figure><img src="{{ asset('img/homepage/Photo4.JPG') }}" alt="Zonsondergang met goudkleurige wolken boven een donkere bosrand" width="1600" height="1067" loading="lazy" decoding="async"></figure>
+                <figure><img src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Dansgroep op het podium in bundels spotlicht" width="1620" height="1080" loading="lazy" decoding="async"></figure>
             </div>
         </section>
 
@@ -177,7 +180,7 @@
     </main>
 
     <footer class="site-footer">
-        <span>&copy; {{ now()->year }} Sytske Puister Photography</span>
+        <span>&copy; {{ now()->year }} Sytske Puister Fotografie</span>
         <span>Gemaakt om rustig te bekijken.</span>
     </footer>
 
@@ -188,7 +191,7 @@
         menuButton?.addEventListener('click', () => {
             const isOpen = navigation.classList.toggle('is-open');
             menuButton.setAttribute('aria-expanded', String(isOpen));
-            menuButton.querySelector('.material-symbols-rounded').textContent = isOpen ? 'close' : 'menu';
+            menuButton.querySelector('.sr-only').textContent = isOpen ? 'Menu sluiten' : 'Menu openen';
         });
     </script>
 </body>
