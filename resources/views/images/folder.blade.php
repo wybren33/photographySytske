@@ -13,9 +13,12 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-700 px-6 py-4 sm:px-8">
                         <label class="inline-flex items-center gap-3 text-sm font-semibold text-gray-200">
                             <input id="select-all" type="checkbox" class="h-4 w-4 rounded border-gray-500 bg-gray-900 text-cyan-400 focus:ring-2 focus:ring-cyan-300" onchange="toggleImages(this)">
-                            {{ $images->hasPages() ? "Alle {$images->count()} foto’s op deze pagina selecteren" : 'Alle foto’s selecteren' }}
+                            Alles selecteren
                         </label>
-                        <button id="delete-selected" type="submit" disabled class="inline-flex min-h-10 items-center justify-center rounded-lg border border-red-400/70 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:opacity-40">Selectie verwijderen</button>
+                        <div class="flex flex-wrap gap-3">
+                            <button id="delete-selected" type="submit" hidden class="min-h-10 rounded-lg border border-red-400/70 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-300">Selectie verwijderen</button>
+                            <button id="delete-all" type="button" class="min-h-10 rounded-lg bg-red-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-400 focus:outline-none focus:ring-2 focus:ring-red-300">{{ $images->count() === 1 ? 'Deze foto verwijderen' : "Alle {$images->count()} foto’s".($images->hasPages() ? ' op deze pagina' : '').' verwijderen' }}</button>
+                        </div>
                     </div>
 
                     <div class="p-6 sm:p-8">
@@ -73,18 +76,29 @@
             updateSelection();
         }
 
-        // Verwijderen kan pas als er iets geselecteerd is.
+        // De knop voor een selectie verschijnt pas als er iets geselecteerd is.
         function updateSelection() {
             const total = document.querySelectorAll('.image-checkbox').length;
             const count = document.querySelectorAll('.image-checkbox:checked').length;
             const button = document.getElementById('delete-selected');
-            button.disabled = count === 0;
-            button.textContent = count ? `Selectie verwijderen (${count})` : 'Selectie verwijderen';
+            button.hidden = count === 0;
+            button.textContent = `Selectie verwijderen (${count})`;
             document.getElementById('select-all').checked = count === total;
         }
 
         document.querySelectorAll('.image-checkbox').forEach((checkbox) => checkbox.addEventListener('change', updateSelection));
         updateSelection();
+
+        // Alles op deze pagina verwijderen: na annuleren komt de eerdere selectie terug.
+        let previousSelection = null;
+
+        document.getElementById('delete-all').addEventListener('click', () => {
+            const checkboxes = [...document.querySelectorAll('.image-checkbox')];
+            previousSelection = checkboxes.filter((checkbox) => checkbox.checked);
+            checkboxes.forEach((checkbox) => { checkbox.checked = true; });
+            updateSelection();
+            bulkDeleteForm.requestSubmit();
+        });
 
         bulkDeleteForm.addEventListener('submit', (event) => {
             const selectedImages = document.querySelectorAll('.image-checkbox:checked');
@@ -106,6 +120,13 @@
         function closeDeleteModal() {
             deleteModal.classList.add('hidden');
             deleteModal.classList.remove('flex');
+            if (previousSelection) {
+                document.querySelectorAll('.image-checkbox').forEach((checkbox) => {
+                    checkbox.checked = previousSelection.includes(checkbox);
+                });
+                previousSelection = null;
+                updateSelection();
+            }
             deleteTrigger?.focus();
         }
 

@@ -100,7 +100,7 @@ test('alle foto\'s op een pagina zijn in één keer te verwijderen, de rest blij
     $page = maakCollectie('Bruiloft', 30);
     $this->actingAs(User::factory()->create());
 
-    $response = $this->get(route('images.page', $page))->assertSee('Alle 24 foto’s op deze pagina selecteren');
+    $response = $this->get(route('images.page', $page))->assertSee('Alle 24 foto’s op deze pagina verwijderen');
     $ids = $response->viewData('images')->pluck('id')->all();
 
     $this->post(route('images.bulkDelete'), ['selected_images' => $ids, 'page_id' => $page->id])
@@ -108,5 +108,5 @@ test('alle foto\'s op een pagina zijn in één keer te verwijderen, de rest blij
 
     expect($page->products()->count())->toBe(6)
         ->and(Product::whereIn('id', $ids)->count())->toBe(0);
-    $this->get(route('images.page', $page))->assertSee('Alle foto’s selecteren');
+    $this->get(route('images.page', $page))->assertSee('Alle 6 foto’s verwijderen');
 });
