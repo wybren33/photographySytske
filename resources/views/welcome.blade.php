@@ -43,7 +43,7 @@
         .logo { display: block; width: clamp(3.75rem, 5.5vw, 5rem); }
         .logo img { display: block; width: 100%; height: auto; }
         .menu-toggle { display: none; margin-left: auto; border: 1px solid var(--line); background: rgba(16, 20, 20, .45); color: white; padding: .6rem .75rem; cursor: pointer; }
-        .menu-toggle:focus-visible, .nav-link:focus-visible, .button:focus-visible, .story-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+        .menu-toggle:focus-visible, .nav-link:focus-visible, .button:focus-visible, .story-link:focus-visible, .scroll-cue:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
         .menu-icon .menu-icon-close { display: none; }
         .menu-toggle[aria-expanded="true"] .menu-icon-open { display: none; }
         .menu-toggle[aria-expanded="true"] .menu-icon-close { display: inline; }
@@ -51,11 +51,24 @@
         .nav-link { position: relative; color: white; font-size: .75rem; font-weight: 600; letter-spacing: .12em; text-decoration: none; text-transform: uppercase; }
         .nav-link::after { position: absolute; right: 0; bottom: -.5rem; left: 0; height: 1px; background: var(--accent); content: ''; transform: scaleX(0); transform-origin: right; transition: transform .25s ease; }
         .nav-link:hover::after, .nav-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
-        .hero { position: relative; display: flex; min-height: min(680px, 82vh); align-items: flex-end; padding: clamp(10rem, 24vh, 14rem) clamp(1.25rem, 5vw, 4rem) clamp(3.5rem, 8vh, 5.5rem); background: #29302f var(--hero-image) center / cover no-repeat; color: white; isolation: isolate; }
-        .hero::before { position: absolute; z-index: -1; inset: 0; background: rgba(8, 12, 12, .34); content: ''; }
+        /* De foto blijft staan terwijl de tekst er bij het scrollen overheen schuift. */
+        .hero { --screen: 100vh; position: relative; background: #29302f; color: white; isolation: isolate; }
+        @supports (height: 100svh) { .hero { --screen: 100svh; } }
+        .hero-photo { position: sticky; z-index: -1; top: 0; height: var(--screen); overflow: hidden; }
+        .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .hero-photo::after { position: absolute; inset: 0; background: linear-gradient(rgba(8, 12, 12, .4), rgba(8, 12, 12, .08) 30%, rgba(8, 12, 12, .08) 65%, rgba(8, 12, 12, .65)); content: ''; }
+        .hero-opening { display: flex; flex-direction: column; height: var(--screen); align-items: center; justify-content: flex-end; gap: clamp(.75rem, 3vh, 1.75rem); margin-top: calc(-1 * var(--screen)); padding: 0 1.25rem clamp(1rem, 4vh, 2.25rem); }
+        .hero-intro { text-align: center; text-shadow: 0 1px 12px rgba(0, 0, 0, .85); }
+        .hero h1 { margin: 0; font-family: 'Playfair Display', serif; font-size: clamp(1.35rem, 2vw, 1.75rem); font-weight: 500; line-height: 1.25; }
+        .hero-intro p { margin: .4rem 0 0; font-size: 1rem; line-height: 1.5; }
+        .scroll-cue { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: .5rem 1rem; color: white; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-decoration: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); text-transform: uppercase; }
+        .scroll-cue-icon { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 50%; background: var(--accent); color: var(--ink); animation: scroll-cue 2s ease-in-out infinite; transition: background-color .25s ease; }
+        .scroll-cue:hover .scroll-cue-icon { background: white; }
+        @keyframes scroll-cue { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.5rem); } }
+        .hero-text { padding: clamp(8rem, 26vh, 14rem) clamp(1.25rem, 5vw, 4rem) clamp(3.5rem, 8vh, 5.5rem); background: linear-gradient(transparent, rgba(8, 12, 12, .72) 9rem); }
         .hero-content { width: 100%; max-width: 1200px; margin: 0 auto; }
         .eyebrow { margin: 0 0 1rem; color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
-        .hero h1 { max-width: 17ch; margin: 0; font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 4.6vw, 4.25rem); font-weight: 500; line-height: 1.08; letter-spacing: -.015em; text-shadow: 0 2px 18px rgba(0, 0, 0, .28); }
+        .hero h2 { max-width: 17ch; margin: 0; font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 4.6vw, 4.25rem); font-weight: 500; line-height: 1.08; letter-spacing: -.015em; text-shadow: 0 2px 18px rgba(0, 0, 0, .28); }
         .hero-copy { max-width: 440px; margin: 1.25rem 0 0; color: #f0f0ea; font-size: 1rem; line-height: 1.7; }
         .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
         .button { display: inline-flex; min-height: 2.6rem; align-items: center; justify-content: center; padding: .65rem 1.1rem; border: 1px solid var(--accent); color: white; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-decoration: none; text-transform: uppercase; transition: background-color .25s ease, color .25s ease; }
@@ -93,8 +106,10 @@
             .nav-list li:last-child { border-bottom: 0; }
             .nav-link { display: block; padding: 1rem 0; }
             .nav-link::after { display: none; }
-            .hero { min-height: 600px; padding-top: 9rem; padding-bottom: 3rem; }
-            .hero h1 { max-width: none; font-size: 2.35rem; }
+            /* Staande uitsnede op de dansers in plaats van de lege ruimte ertussen. */
+            .hero-photo img { object-position: 68% center; }
+            .hero-text { padding-bottom: 3rem; }
+            .hero h2 { max-width: none; font-size: 2.35rem; }
             .hero-actions .button { width: 100%; }
             .intro, .stories-inner { grid-template-columns: 1fr; display: grid; }
             .gallery-heading { display: block; }
@@ -105,7 +120,7 @@
             .site-footer span { display: block; margin-top: .5rem; }
         }
         @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
         }
     </style>
 </head>
@@ -141,14 +156,31 @@
     </header>
 
     <main id="main-content">
-        <section class="hero" style="--hero-image: url('{{ asset('img/homepage/Photo1.JPG') }}');" aria-labelledby="hero-title">
-            <div class="hero-content">
-                <p class="eyebrow">Besloten fotocollecties</p>
-                <h1 id="hero-title">Jullie herinneringen, zorgvuldig bewaard.</h1>
-                <p class="hero-copy">Persoonlijke fotocollecties voor genodigden en hun families, gedeeld via een privépagina met wachtwoord.</p>
-                <div class="hero-actions">
-                    <a class="button button-light" href="{{ route('example.collection') }}">Bekijk voorbeeldcollectie</a>
-                    <a class="button" href="#selected-work">Bekijk sfeerbeelden</a>
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-photo">
+                <img src="{{ asset('img/homepage/Photo1.JPG') }}" alt="Dansgroep op het podium in bundels spotlicht" width="1620" height="1080" fetchpriority="high">
+            </div>
+            <div class="hero-opening">
+                <div class="hero-intro">
+                    <h1 id="hero-title">Sytske Puister Fotografie</h1>
+                    <p>Jullie herinneringen, zorgvuldig bewaard.</p>
+                </div>
+                <a class="scroll-cue" href="#welkom">
+                    Scroll naar beneden
+                    <span class="scroll-cue-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg>
+                    </span>
+                </a>
+            </div>
+            <div class="hero-text" id="welkom">
+                <div class="hero-content">
+                    <p class="eyebrow">Besloten fotocollecties</p>
+                    <h2>Samen terugkijken, wanneer jullie willen.</h2>
+                    <p class="hero-copy">Persoonlijke fotocollecties voor genodigden en hun families, gedeeld via een privépagina met wachtwoord.</p>
+                    <div class="hero-actions">
+                        <a class="button button-light" href="{{ route('example.collection') }}">Bekijk voorbeeldcollectie</a>
+                        <a class="button" href="#selected-work">Bekijk sfeerbeelden</a>
+                    </div>
                 </div>
             </div>
         </section>
