@@ -11,6 +11,8 @@ class Page extends Model
 
     protected $fillable = ['title', 'content', 'password'];
 
+    protected $hidden = ['password'];
+
     public function products()
     {
         return $this->hasMany(Product::class);

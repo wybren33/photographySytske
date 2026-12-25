@@ -42,7 +42,7 @@
                     <h2 id="delete-heading" class="font-bold text-white">Collectie verwijderen</h2>
                     <p class="mt-1 text-sm text-gray-400">De collectie en alle foto’s erin worden definitief gewist. De link van je klant werkt dan niet meer.</p>
                 </div>
-                <form action="{{ route('pages.destroy', $page) }}" method="POST" onsubmit="return confirm('Weet je zeker dat je deze collectie met alle foto’s wilt verwijderen?');">
+                <form action="{{ route('pages.destroy', $page) }}" method="POST" data-confirm="Weet je zeker dat je deze collectie met alle foto’s wilt verwijderen?">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-red-400/70 px-5 py-3 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-300">Verwijderen</button>

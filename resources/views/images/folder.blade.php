@@ -12,7 +12,7 @@
                     <input type="hidden" name="page_id" value="{{ $page->id }}">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-700 px-6 py-4 sm:px-8">
                         <label class="inline-flex items-center gap-3 text-sm font-semibold text-gray-200">
-                            <input id="select-all" type="checkbox" class="h-4 w-4 rounded border-gray-500 bg-gray-900 text-cyan-400 focus:ring-2 focus:ring-cyan-300" onchange="toggleImages(this)">
+                            <input id="select-all" type="checkbox" class="h-4 w-4 rounded border-gray-500 bg-gray-900 text-cyan-400 focus:ring-2 focus:ring-cyan-300">
                             Alles selecteren
                         </label>
                         <button id="delete-selected" type="submit" disabled class="min-h-10 rounded-lg border border-red-400/70 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:opacity-40">Selectie verwijderen</button>
@@ -68,7 +68,7 @@
     </div>
 
     @if($images->count())
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         const bulkDeleteForm = document.getElementById('bulk-delete-form');
         const deleteModal = document.getElementById('delete-modal');
         const cancelDelete = document.getElementById('cancel-delete');
@@ -85,12 +85,12 @@
 
         deleteEverything?.addEventListener('change', updateDeleteTitle);
 
-        function toggleImages(source) {
+        document.getElementById('select-all').addEventListener('change', (event) => {
             document.querySelectorAll('.image-checkbox').forEach((checkbox) => {
-                checkbox.checked = source.checked;
+                checkbox.checked = event.target.checked;
             });
             updateSelection();
-        }
+        });
 
         // Verwijderen kan pas als er iets geselecteerd is.
         function updateSelection() {

@@ -3,12 +3,7 @@
 use App\Models\Product;
 use App\Models\User;
 use App\Support\Thumbnailer;
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote')->hourly();
 
 Artisan::command('admin:create {email} {--name=Beheerder} {--password= : Alleen gebruiken waar je niet interactief kunt typen}', function (string $email) {
     $password = $this->option('password') ?: $this->secret('Wachtwoord (minimaal 12 tekens)');
@@ -34,15 +29,15 @@ Artisan::command('media:thumbnails {--force : Maak ook bestaande thumbnails opni
     $failed = 0;
 
     Product::query()->orderBy('id')->each(function (Product $product) use ($thumbnailer, &$made, &$failed) {
-        if ($product->thumbnail && ! $this->option('force')) {
+        if ($product->thumbnail && $product->width && ! $this->option('force')) {
             return;
         }
 
-        $path = $thumbnailer->make($product->image);
+        $thumbnail = $product->image ? $thumbnailer->make($product->image) : null;
 
-        if ($path) {
-            $product->thumbnail = $path;
-            $product->save();
+        if ($thumbnail) {
+            // De nieuwe datum laat browsers de vernieuwde thumbnail ophalen.
+            $product->forceFill($thumbnail)->touch();
             $made++;
         } else {
             $failed++;

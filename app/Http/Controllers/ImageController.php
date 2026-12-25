@@ -98,7 +98,7 @@ class ImageController extends Controller
             $product->position = $position;
             $product->image = $imagePath;
             $product->image_hash = $hash;
-            $product->thumbnail = $thumbnail;
+            $product->forceFill($thumbnail ?? []);
             $product->save();
 
             return null;
@@ -110,7 +110,7 @@ class ImageController extends Controller
         $request->validate([
             'delete_all' => 'sometimes|accepted',
             'selected_images' => 'required_without:delete_all|array',
-            'selected_images.*' => 'integer|exists:products,id',
+            'selected_images.*' => 'integer',
             'page_id' => 'required_with:delete_all|nullable|integer|exists:pages,id',
         ]);
 
@@ -123,18 +123,7 @@ class ImageController extends Controller
             $imagesQuery->where('page_id', $request->page_id);
         }
 
-        $images = $imagesQuery->get();
-
-        foreach ($images as $image) {
-            Storage::disk()->delete(array_filter([$image->image, $image->thumbnail]));
-
-            $legacyImagePath = public_path($image->image);
-            if (is_file($legacyImagePath)) {
-                unlink($legacyImagePath);
-            }
-            // Delete the product record from the database
-            $image->delete();
-        }
+        Product::deleteWithFiles($imagesQuery->get());
 
         if ($request->filled('page_id')) {
             return redirect()->route('images.page', $request->page_id)->with('success', "Geselecteerde foto's verwijderd.");
@@ -150,14 +139,11 @@ class ImageController extends Controller
 
     public function serveThumbnail(Product $product)
     {
-        $path = $product->thumbnail && Storage::disk()->exists($product->thumbnail)
-            ? $product->thumbnail
-            : $product->image;
-
-        return $this->respondWithImage($product, $path);
+        return $this->respondWithImage($product, $product->thumbnail, $product->image);
     }
 
-    private function respondWithImage(Product $product, ?string $path): Response
+    /** Stuurt het eerste pad waarvan het bestand bestaat. */
+    private function respondWithImage(Product $product, ?string ...$paths): Response
     {
         $page = $product->page;
 
@@ -167,26 +153,28 @@ class ImageController extends Controller
             return redirect()->route('template.show', $page->id);
         }
 
-        abort_unless($path, 404);
+        foreach (array_filter($paths) as $path) {
+            // Bestanden houden hun naam en inhoud, dus het pad en de laatste wijziging in
+            // de database zijn genoeg. Zo hoeft een bekende foto niet langs de opslag.
+            $etag = '"'.hash('sha256', $path.'|'.$product->updated_at?->getTimestamp()).'"';
 
-        // Privéfoto's: de browser mag ze bewaren, maar moet elke keer opnieuw langs
-        // de toegangscontrole hierboven (een ongewijzigde foto geeft dan een 304).
-        // Met nosniff behandelt de browser het bestand nooit als iets anders dan een foto.
-        $headers = ['Cache-Control' => 'private, no-cache', 'X-Content-Type-Options' => 'nosniff'];
-
-        if (Storage::disk()->exists($path)) {
-            $etag = '"'.hash('sha256', $path.'|'.Storage::lastModified($path)).'"';
+            // Privéfoto's: de browser mag ze bewaren, maar moet elke keer opnieuw langs
+            // de toegangscontrole hierboven (een ongewijzigde foto geeft dan een 304).
+            $headers = ['Cache-Control' => 'private, no-cache', 'ETag' => $etag];
 
             if (in_array($etag, request()->getETags(), true)) {
-                return response('', 304, $headers + ['ETag' => $etag]);
+                return response('', 304, $headers);
             }
 
-            return Storage::response($path, null, $headers + ['ETag' => $etag]);
+            if (Storage::disk()->exists($path)) {
+                return Storage::response($path, null, $headers);
+            }
+
+            if (is_file(public_path($path))) {
+                return response()->file(public_path($path), $headers);
+            }
         }
 
-        $legacyImagePath = public_path($path);
-        abort_unless(is_file($legacyImagePath), 404);
-
-        return response()->file($legacyImagePath, $headers);
+        abort(404);
     }
 }

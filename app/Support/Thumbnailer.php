@@ -18,10 +18,12 @@ class Thumbnailer
     public const QUALITY = 80;
 
     /**
-     * Maak een thumbnail voor het bestand op de standaard-disk en geef het pad
-     * terug, of null als het niet lukt (de galerij valt dan terug op het origineel).
+     * Maak een thumbnail voor het bestand op de standaard-disk en geef het pad en
+     * de maten terug, of null als het niet lukt (de galerij toont dan het origineel).
+     *
+     * @return array{thumbnail: string, width: int, height: int}|null
      */
-    public function make(string $originalPath, ?string $localFile = null): ?string
+    public function make(string $originalPath, ?string $localFile = null): ?array
     {
         if (! function_exists('imagecreatefromstring')) {
             return null;
@@ -36,14 +38,19 @@ class Thumbnailer
                 $localFile = $tempFile;
             }
 
-            $image = @imagecreatefromstring(file_get_contents($localFile));
+            $content = file_get_contents($localFile);
+            $this->reserveMemory($content);
+            $image = @imagecreatefromstring($content);
+            unset($content);
 
             if ($image === false) {
                 return null;
             }
 
-            $image = $this->applyExifOrientation($image, $localFile);
+            // Eerst verkleinen: het origineel draaien kost twee keer zoveel geheugen.
             $image = $this->resize($image);
+            $image = $this->applyExifOrientation($image, $localFile);
+            $size = ['width' => imagesx($image), 'height' => imagesy($image)];
 
             ob_start();
             imageinterlace($image, true);
@@ -52,9 +59,12 @@ class Thumbnailer
             imagedestroy($image);
 
             $thumbnailPath = 'page-content/thumbs/'.pathinfo($originalPath, PATHINFO_FILENAME).'.jpg';
-            Storage::disk()->put($thumbnailPath, $jpeg);
 
-            return $thumbnailPath;
+            if (! Storage::disk()->put($thumbnailPath, $jpeg)) {
+                return null;
+            }
+
+            return ['thumbnail' => $thumbnailPath, ...$size];
         } catch (Throwable $exception) {
             Log::warning('Thumbnail maken mislukt', ['path' => $originalPath, 'error' => $exception->getMessage()]);
 
@@ -63,6 +73,27 @@ class Thumbnailer
             if ($tempFile && file_exists($tempFile)) {
                 unlink($tempFile);
             }
+        }
+    }
+
+    /**
+     * Een uitgepakte foto van 24 megapixel past niet in de standaardlimiet van
+     * 128 MB. Verhoog de limiet voor dit verzoek tot wat deze foto nodig heeft.
+     */
+    private function reserveMemory(string $content): void
+    {
+        $limit = ini_parse_quantity(ini_get('memory_limit'));
+        $size = @getimagesizefromstring($content);
+
+        if ($limit < 0 || ! $size) {
+            return;
+        }
+
+        // GD gebruikt 4 bytes per pixel, plus wat ruimte voor het verkleinen zelf.
+        $needed = memory_get_usage() + $size[0] * $size[1] * 5 + 64 * 1024 * 1024;
+
+        if ($needed > $limit) {
+            ini_set('memory_limit', (string) $needed);
         }
     }
 

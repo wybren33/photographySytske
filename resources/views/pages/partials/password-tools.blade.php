@@ -8,7 +8,7 @@
     <span data-password-status role="status" class="self-center text-sm text-cyan-200"></span>
 </div>
 <p class="mt-2 text-sm text-amber-200">Let op: het wachtwoord wordt versleuteld opgeslagen en is daarna niet meer te bekijken. Kopieer het nu voor je klant.</p>
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     (() => {
         const input = document.getElementById('password');
         const toggle = document.querySelector('[data-password-toggle]');

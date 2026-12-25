@@ -1,4 +1,3 @@
-import './bootstrap';
 import './smooth-scroll';
 
 import Alpine from 'alpinejs';
@@ -26,4 +25,19 @@ document.addEventListener('click', async (event) => {
         button.textContent = label;
         delete button.dataset.copied;
     }, 1800);
+});
+
+// Formulieren met data-confirm vragen eerst om bevestiging.
+document.addEventListener('submit', (event) => {
+    const question = event.target.dataset.confirm;
+    if (question && !window.confirm(question)) event.preventDefault();
+});
+
+// Links met data-submit-form versturen het formulier eromheen (uitloggen).
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-submit-form]');
+    if (!link) return;
+
+    event.preventDefault();
+    link.closest('form').submit();
 });

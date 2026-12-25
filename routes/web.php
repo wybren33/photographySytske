@@ -6,22 +6,25 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\ImageController;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+// Openbare pagina's zonder sessie: geen cookies en geen databaseverkeer per bezoeker.
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('/', function () {
+        return view('welcome');
+    })->name('home');
 
-Route::redirect('/home', '/', 301);
+    Route::redirect('/home', '/', 301);
 
-Route::get('/voorbeeldcollectie', function () {
-    return view('example-collection');
-})->name('example.collection');
+    Route::get('/voorbeeldcollectie', function () {
+        return view('example-collection');
+    })->name('example.collection');
 
-Route::get('/sitemap.xml', function () {
-    return response()->view('sitemap')->header('Content-Type', 'application/xml');
-})->name('sitemap');
+    Route::get('/sitemap.xml', function () {
+        return response()->view('sitemap')->header('Content-Type', 'application/xml');
+    })->name('sitemap');
 
-Route::get('/robots.txt', function () {
-    return response("User-agent: *\nDisallow: /dashboard\nDisallow: /pages\nDisallow: /images\nDisallow: /profile\nDisallow: /media\nDisallow: /page/\nSitemap: " . route('sitemap') . "\n", 200, ['Content-Type' => 'text/plain']);
+    Route::get('/robots.txt', function () {
+        return response("User-agent: *\nDisallow: /dashboard\nDisallow: /pages\nDisallow: /images\nDisallow: /profile\nDisallow: /media\nDisallow: /page/\nSitemap: " . route('sitemap') . "\n", 200, ['Content-Type' => 'text/plain']);
+    });
 });
 
 Route::get('/dashboard', [PageController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');

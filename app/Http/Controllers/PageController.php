@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 
 class PageController extends Controller
 {
@@ -35,8 +35,8 @@ class PageController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'password' => 'required|string|min:6',
+            'content' => 'required|string|max:5000',
+            'password' => 'required|string|min:6|max:72',
         ]);
 
         $page = new Page();
@@ -52,8 +52,8 @@ class PageController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'password' => 'nullable|string|min:6',
+            'content' => 'required|string|max:5000',
+            'password' => 'nullable|string|min:6|max:72',
         ]);
 
         $page->title = $validated['title'];
@@ -71,10 +71,7 @@ class PageController extends Controller
     public function destroy(Page $page)
     {
         // Verwijder ook de fotobestanden, niet alleen de databaseregels.
-        foreach ($page->products as $product) {
-            Storage::disk()->delete(array_filter([$product->image, $product->thumbnail]));
-        }
-
+        Product::deleteWithFiles($page->products);
         $page->delete();
 
         return redirect()->route('dashboard')->with('success', 'Collectie verwijderd.');
