@@ -43,6 +43,7 @@
         const errors = document.getElementById('upload-errors');
         const refresh = document.getElementById('upload-refresh');
         const maxSize = 25 * 1024 * 1024;
+        const simultaneous = 3;
         const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
         const photos = (count) => `${count} foto${count === 1 ? '' : '’s'}`;
         let busy = false;
@@ -56,10 +57,11 @@
         };
 
         // Geeft null als de foto is opgeslagen, anders de reden waarom niet.
-        const send = async (file) => {
+        const send = async (file, position) => {
             const data = new FormData();
             data.append('_token', form.elements._token.value);
             data.append('page_id', form.elements.page_id.value);
+            data.append('position', position);
             data.append('image[]', file);
 
             let response;
@@ -97,20 +99,34 @@
             input.disabled = busy;
             bar.style.width = '0';
 
-            for (const [index, file] of accepted.entries()) {
-                status.textContent = `Foto ${index + 1} van ${accepted.length} uploaden…`;
-                const failure = await send(file);
-                bar.style.width = `${((index + 1) / accepted.length) * 100}%`;
+            // Eén basisgetal per selectie: nieuwe foto's komen achteraan, in de gekozen volgorde.
+            const start = Date.now() * 1000;
+            const queue = accepted.map((file, index) => ({ file, position: start + index }));
+            let done = 0;
+            const showProgress = () => {
+                status.textContent = `Uploaden: ${done} van ${photos(accepted.length)} klaar…`;
+                bar.style.width = `${(done / accepted.length) * 100}%`;
+            };
 
-                if (!failure) {
-                    added++;
-                } else if (failure.stop) {
-                    accepted.slice(index).forEach((rest) => reject(rest, failure.reason));
-                    break;
-                } else {
-                    reject(file, failure.reason);
+            const worker = async () => {
+                while (queue.length) {
+                    const { file, position } = queue.shift();
+                    const failure = await send(file, position);
+
+                    if (!failure) {
+                        added++;
+                    } else {
+                        reject(file, failure.reason);
+                        if (failure.stop) queue.splice(0).forEach((rest) => reject(rest.file, failure.reason));
+                    }
+
+                    done++;
+                    showProgress();
                 }
-            }
+            };
+
+            if (busy) showProgress();
+            await Promise.all(Array.from({ length: simultaneous }, worker));
 
             busy = false;
             input.disabled = false;

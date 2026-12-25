@@ -18,7 +18,7 @@ class ImageController extends Controller
 {
     public function folder(Page $page)
     {
-        $images = Product::where('page_id', $page->id)->latest()->paginate(24);
+        $images = Product::where('page_id', $page->id)->orderByDesc('position')->orderByDesc('id')->paginate(24);
 
         return view('images.folder', [
             'page' => $page,
@@ -31,13 +31,18 @@ class ImageController extends Controller
         $request->validate([
             'page_id' => 'required|integer|exists:pages,id',
             'image' => 'required|array|min:1',
+            'position' => 'nullable|integer|min:0',
             'image.*' => ['bail', 'required', 'image', 'mimes:jpeg,png,jpg,gif', 'extensions:jpg,jpeg,png,gif', 'max:25600', new SafePhoto],
         ]);
 
         $errors = [];
 
-        foreach ($request->file('image') as $image) {
-            $reason = $this->addToCollection((int) $request->page_id, $image, $thumbnailer);
+        // Foto's komen tegelijk binnen, dus de volgorde van opslaan zegt niets.
+        // Het uploadscherm stuurt daarom de gekozen volgorde mee.
+        $position = $request->integer('position') ?: now()->getTimestampMs() * 1000;
+
+        foreach (array_values($request->file('image')) as $index => $image) {
+            $reason = $this->addToCollection((int) $request->page_id, $image, $position + $index, $thumbnailer);
 
             if ($reason) {
                 // Het uploadscherm stuurt foto's één voor één en zet de naam er zelf voor.
@@ -62,12 +67,12 @@ class ImageController extends Controller
     }
 
     /** Geeft null als de foto is toegevoegd, anders de reden waarom niet. */
-    private function addToCollection(int $pageId, UploadedFile $image, Thumbnailer $thumbnailer): ?string
+    private function addToCollection(int $pageId, UploadedFile $image, int $position, Thumbnailer $thumbnailer): ?string
     {
         $hash = hash_file('sha256', $image->getRealPath());
 
         // Het slot voorkomt dat twee gelijktijdige uploads allebei 'nog niet aanwezig' zien.
-        return Cache::lock("upload:{$pageId}:{$hash}", 60)->block(30, function () use ($pageId, $hash, $image, $thumbnailer) {
+        return Cache::lock("upload:{$pageId}:{$hash}", 60)->block(30, function () use ($pageId, $hash, $image, $position, $thumbnailer) {
             if (Product::where('page_id', $pageId)->where('image_hash', $hash)->exists()) {
                 return 'staat al in deze collectie.';
             }
@@ -90,6 +95,7 @@ class ImageController extends Controller
 
             $product = new Product();
             $product->page_id = $pageId;
+            $product->position = $position;
             $product->image = $imagePath;
             $product->image_hash = $hash;
             $product->thumbnail = $thumbnail;
