@@ -131,8 +131,8 @@ test('vloeiend scrollen is geladen op elke publieke pagina', function () {
         $this->get($url)->assertOk()->assertSee('assets/smooth-scroll', false);
     }
 
-    $this->withSession(['page_access_'.$page->id => true])
-        ->get(route('template.show', $page))
+    $this->post(route('template.verify', $page->id), ['password' => 'geheim']);
+    $this->get(route('template.show', $page))
         ->assertOk()
         ->assertSee('class="lightbox"', false)
         ->assertSee('assets/smooth-scroll', false);
