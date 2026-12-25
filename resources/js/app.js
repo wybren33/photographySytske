@@ -1,4 +1,5 @@
 import './bootstrap';
+import './smooth-scroll';
 
 import Alpine from 'alpinejs';
 
