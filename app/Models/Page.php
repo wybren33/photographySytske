@@ -19,7 +19,7 @@ class Page extends Model
     /** De eerste foto van de collectie, als omslag in het overzicht. */
     public function cover()
     {
-        return $this->hasOne(Product::class)->oldestOfMany();
+        return $this->hasOne(Product::class)->ofMany(['position' => 'min', 'id' => 'min']);
     }
 
     /**

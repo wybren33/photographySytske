@@ -3,6 +3,7 @@
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -134,4 +135,37 @@ test('alles verwijderen zonder collectie wordt geweigerd', function () {
     $this->post(route('images.bulkDelete'), [])->assertSessionHasErrors('selected_images');
 
     expect(Product::count())->toBe(2);
+});
+
+test('foto\'s houden de gekozen volgorde, ook als ze door elkaar binnenkomen', function () {
+    Storage::fake();
+    $page = maakCollectie();
+    $this->actingAs(User::factory()->create());
+
+    foreach (['derde' => 3000, 'eerste' => 1000, 'tweede' => 2000] as $naam => $positie) {
+        $this->postJson(route('images.store'), [
+            'page_id' => $page->id,
+            'position' => $positie,
+            'image' => [UploadedFile::fake()->image("{$naam}.jpg", 40, $positie / 100)],
+        ])->assertOk();
+    }
+
+    $volgorde = $page->products()->orderBy('position')->pluck('id')->all();
+    expect($volgorde)->toBe([2, 3, 1])
+        ->and($page->cover->id)->toBe(2)
+        ->and($this->get(route('template.show', $page))->viewData('page')->products->pluck('id')->all())->toBe($volgorde)
+        ->and($this->get(route('images.page', $page))->viewData('images')->pluck('id')->all())->toBe(array_reverse($volgorde));
+});
+
+test('bestaande foto\'s blijven na de migratie vooraan en in volgorde staan', function () {
+    Storage::fake();
+    $migratie = require database_path('migrations/2026_12_25_180000_add_position_to_products_table.php');
+    $migratie->down();
+    $page = maakCollectie('Bruiloft', 2);
+    $migratie->up();
+
+    $this->actingAs(User::factory()->create())
+        ->postJson(route('images.store'), ['page_id' => $page->id, 'image' => [UploadedFile::fake()->image('nieuw.jpg')]])->assertOk();
+
+    expect($page->products()->orderBy('position')->pluck('id')->all())->toBe([1, 2, 3]);
 });

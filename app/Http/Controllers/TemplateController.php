@@ -16,7 +16,7 @@ class TemplateController extends Controller
     public function show($pageId)
     {
         $page = Page::where('id', $pageId)->with(['products' => function ($query) {
-            $query->orderBy('id');
+            $query->orderBy('position')->orderBy('id');
         }])->firstOrFail();
 
         // Vraag het wachtwoord, behalve aan een ingelogde beheerder of als het al is ingevuld.
