@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Page;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -18,7 +19,8 @@ class TemplateController extends Controller
             $query->orderBy('id');
         }])->firstOrFail();
 
-        if (! $page->isUnlocked()) {
+        // Vraag het wachtwoord, behalve aan een ingelogde beheerder of als het al is ingevuld.
+        if (! Auth::check() && ! $page->isUnlocked()) {
             // Redirect to the password entry form
             return view('password_entry', compact('page')); // Ensure you have a 'password_entry' view
         }

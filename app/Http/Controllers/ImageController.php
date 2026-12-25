@@ -13,13 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ImageController extends Controller
 {
-    public function show()
-    {
-        $pages = Page::withCount('products')->orderBy('title')->get();
-
-        return view('images.index', ['pages' => $pages]);
-    }
-
     public function folder(Page $page)
     {
         $images = Product::where('page_id', $page->id)->latest()->paginate(24);
@@ -27,16 +20,6 @@ class ImageController extends Controller
         return view('images.folder', [
             'page' => $page,
             'images' => $images,
-        ]);
-    }
-
-    public function create(?Page $page = null)
-    {
-        $pages = Page::orderBy('title')->get();
-
-        return view('images.create', [
-            'pages' => $pages,
-            'selectedPage' => $page,
         ]);
     }
 
@@ -108,7 +91,7 @@ class ImageController extends Controller
             return redirect()->route('images.page', $request->page_id)->with('success', "Geselecteerde foto's verwijderd.");
         }
 
-        return redirect()->route('images.show')->with('success', "Geselecteerde foto's verwijderd.");
+        return redirect()->route('dashboard')->with('success', "Geselecteerde foto's verwijderd.");
     }
 
     public function serve(Product $product)
