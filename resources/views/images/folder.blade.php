@@ -15,10 +15,7 @@
                             <input id="select-all" type="checkbox" class="h-4 w-4 rounded border-gray-500 bg-gray-900 text-cyan-400 focus:ring-2 focus:ring-cyan-300" onchange="toggleImages(this)">
                             Alles selecteren
                         </label>
-                        <div class="flex flex-wrap gap-3">
-                            <button id="delete-selected" type="submit" hidden class="min-h-10 rounded-lg border border-red-400/70 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-300">Selectie verwijderen</button>
-                            <button id="delete-all" type="button" class="min-h-10 rounded-lg bg-red-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-400 focus:outline-none focus:ring-2 focus:ring-red-300">{{ $images->count() === 1 ? 'Deze foto verwijderen' : "Alle {$images->count()} foto’s".($images->hasPages() ? ' op deze pagina' : '').' verwijderen' }}</button>
-                        </div>
+                        <button id="delete-selected" type="submit" disabled class="min-h-10 rounded-lg border border-red-400/70 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:opacity-40">Selectie verwijderen</button>
                     </div>
 
                     <div class="p-6 sm:p-8">
@@ -46,6 +43,15 @@
                         <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-red-400/10 text-2xl text-red-300" aria-hidden="true">!</div>
                         <h2 id="delete-modal-title" class="text-xl font-bold text-white"></h2>
                         <p id="delete-modal-description" class="mt-2 text-sm leading-6 text-gray-300">Ze worden definitief uit deze collectie gewist. Dit kun je niet ongedaan maken.</p>
+                        @if($images->hasPages())
+                            {{-- Alleen zichtbaar als alles op deze pagina is geselecteerd. --}}
+                            <label id="delete-everything-option" hidden>
+                                <span class="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border border-gray-600 bg-gray-900 p-4 text-sm font-semibold text-gray-100">
+                                    <input id="delete-everything" form="bulk-delete-form" type="checkbox" name="delete_all" value="1" data-total="{{ $images->total() }}" class="mt-0.5 h-4 w-4 rounded border-gray-500 bg-gray-900 text-red-500 focus:ring-2 focus:ring-red-300">
+                                    Verwijder alle {{ $images->total() }} foto’s van deze collectie, ook die op de andere pagina’s
+                                </span>
+                            </label>
+                        @endif
                         <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                             <button id="cancel-delete" type="button" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-600 px-5 py-3 text-sm font-semibold text-gray-200 transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-300">Annuleren</button>
                             <button id="confirm-delete" type="button" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-400 focus:outline-none focus:ring-2 focus:ring-red-300">Ja, verwijderen</button>
@@ -67,7 +73,17 @@
         const deleteModal = document.getElementById('delete-modal');
         const cancelDelete = document.getElementById('cancel-delete');
         const confirmDelete = document.getElementById('confirm-delete');
+        const deleteEverything = document.getElementById('delete-everything');
         let deleteTrigger;
+
+        function updateDeleteTitle() {
+            const count = deleteEverything?.checked
+                ? Number(deleteEverything.dataset.total)
+                : document.querySelectorAll('.image-checkbox:checked').length;
+            document.getElementById('delete-modal-title').textContent = `${count} foto${count === 1 ? '' : '’s'} verwijderen?`;
+        }
+
+        deleteEverything?.addEventListener('change', updateDeleteTitle);
 
         function toggleImages(source) {
             document.querySelectorAll('.image-checkbox').forEach((checkbox) => {
@@ -76,29 +92,18 @@
             updateSelection();
         }
 
-        // De knop voor een selectie verschijnt pas als er iets geselecteerd is.
+        // Verwijderen kan pas als er iets geselecteerd is.
         function updateSelection() {
             const total = document.querySelectorAll('.image-checkbox').length;
             const count = document.querySelectorAll('.image-checkbox:checked').length;
             const button = document.getElementById('delete-selected');
-            button.hidden = count === 0;
-            button.textContent = `Selectie verwijderen (${count})`;
+            button.disabled = count === 0;
+            button.textContent = count ? `Selectie verwijderen (${count})` : 'Selectie verwijderen';
             document.getElementById('select-all').checked = count === total;
         }
 
         document.querySelectorAll('.image-checkbox').forEach((checkbox) => checkbox.addEventListener('change', updateSelection));
         updateSelection();
-
-        // Alles op deze pagina verwijderen: na annuleren komt de eerdere selectie terug.
-        let previousSelection = null;
-
-        document.getElementById('delete-all').addEventListener('click', () => {
-            const checkboxes = [...document.querySelectorAll('.image-checkbox')];
-            previousSelection = checkboxes.filter((checkbox) => checkbox.checked);
-            checkboxes.forEach((checkbox) => { checkbox.checked = true; });
-            updateSelection();
-            bulkDeleteForm.requestSubmit();
-        });
 
         bulkDeleteForm.addEventListener('submit', (event) => {
             const selectedImages = document.querySelectorAll('.image-checkbox:checked');
@@ -109,8 +114,10 @@
             }
 
             event.preventDefault();
-            const count = selectedImages.length;
-            document.getElementById('delete-modal-title').textContent = `${count} foto${count === 1 ? '' : '’s'} verwijderen?`;
+            if (deleteEverything) {
+                document.getElementById('delete-everything-option').hidden = !document.getElementById('select-all').checked;
+            }
+            updateDeleteTitle();
             deleteTrigger = document.activeElement;
             deleteModal.classList.remove('hidden');
             deleteModal.classList.add('flex');
@@ -120,13 +127,7 @@
         function closeDeleteModal() {
             deleteModal.classList.add('hidden');
             deleteModal.classList.remove('flex');
-            if (previousSelection) {
-                document.querySelectorAll('.image-checkbox').forEach((checkbox) => {
-                    checkbox.checked = previousSelection.includes(checkbox);
-                });
-                previousSelection = null;
-                updateSelection();
-            }
+            if (deleteEverything) deleteEverything.checked = false;
             deleteTrigger?.focus();
         }
 

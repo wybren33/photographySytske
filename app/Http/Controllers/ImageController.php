@@ -102,12 +102,16 @@ class ImageController extends Controller
     public function bulkDelete(Request $request)
     {
         $request->validate([
-            'selected_images' => 'required|array',
+            'delete_all' => 'sometimes|accepted',
+            'selected_images' => 'required_without:delete_all|array',
             'selected_images.*' => 'integer|exists:products,id',
-            'page_id' => 'nullable|integer|exists:pages,id',
+            'page_id' => 'required_with:delete_all|nullable|integer|exists:pages,id',
         ]);
 
-        $imagesQuery = Product::whereIn('id', $request->selected_images);
+        // Met delete_all de hele collectie, anders alleen de aangevinkte foto's.
+        $imagesQuery = $request->boolean('delete_all')
+            ? Product::query()
+            : Product::whereIn('id', $request->selected_images);
 
         if ($request->filled('page_id')) {
             $imagesQuery->where('page_id', $request->page_id);
