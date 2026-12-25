@@ -13,6 +13,7 @@ return [
     'date' => ':Attribute is geen geldige datum.',
     'email' => ':Attribute moet een geldig e-mailadres zijn.',
     'exists' => 'De gekozen :attribute bestaat niet.',
+    'extensions' => ':Attribute moet een van deze extensies hebben: :values.',
     'file' => ':Attribute moet een bestand zijn.',
     'image' => ':Attribute moet een afbeelding zijn.',
     'in' => 'De gekozen :attribute is ongeldig.',

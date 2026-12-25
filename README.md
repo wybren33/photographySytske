@@ -25,6 +25,7 @@ De seeder maakt lokaal het testaccount **test@example.com** met wachtwoord **adm
 7. Voer `php artisan optimize` en `npm run build` uit.
 8. Zet de webserver-root op de map `public` en geef `storage` en `bootstrap/cache` schrijfrechten.
 9. Foto's mogen maximaal 25 MB per bestand zijn. Zet `upload_max_filesize` en `post_max_size` in PHP minstens zo hoog (bij eigen hosting bijvoorbeeld via een `public/.user.ini`, die niet in Git staat).
+   Uploads worden gecontroleerd op echte inhoud, verborgen programmacode, beschadiging en afmetingen (maximaal 100 megapixel). Dezelfde foto kan maar één keer in een collectie.
 10. Maak een beheerdersaccount aan met `php artisan admin:create jouw@email.nl` (registreren via de site is uitgeschakeld).
 11. Maak thumbnails voor foto's die al geüpload waren: `php artisan media:thumbnails`.
 
