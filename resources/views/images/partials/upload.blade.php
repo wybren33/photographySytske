@@ -32,7 +32,7 @@
     </p>
 </form>
 
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     (() => {
         const form = document.getElementById('upload-form');
         const input = document.getElementById('image');

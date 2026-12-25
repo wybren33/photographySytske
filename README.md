@@ -14,12 +14,24 @@ php artisan serve
 
 De seeder maakt lokaal het testaccount **test@example.com** met wachtwoord **admin** aan (opnieuw draaien zet het wachtwoord terug). In productie doet de seeder niets: daar maak je een account aan met `php artisan admin:create`.
 
+Na een `git pull` zijn steeds dezelfde stappen nodig:
+
+```sh
+composer install
+npm install && npm run build
+php artisan migrate
+```
+
+## Beveiligingsheaders
+
+Elke pagina krijgt beveiligingsheaders uit `app/Http/Middleware/SecurityHeaders.php`. De browser voert daardoor alleen eigen scripts uit. Zet je zelf een `<script>` in een pagina, geef het dan `nonce="{{ Vite::cspNonce() }}"` mee. Attributen zoals `onclick="..."` werken niet, en een extern script, lettertype of ingesloten video moet eerst in dat bestand worden toegestaan.
+
 ## Productie publiceren
 
 1. Zorg voor PHP met de extensies `fileinfo`, `gd`, `exif`, `pdo_mysql`, `mbstring`, `openssl` en `session`.
 2. Gebruik PHP 8.3 of hoger.
-3. Kopieer `.env.example` naar `.env` en vul `APP_URL`, `APP_KEY` en de productie-database in.
-4. Gebruik `APP_ENV=production` en `APP_DEBUG=false`.
+3. Kopieer `.env.example` naar `.env` en vul `APP_URL` (met `https://`), `APP_KEY` en de productie-database in.
+4. Zet `APP_ENV=production`, `APP_DEBUG=false` en `LOG_LEVEL=warning`; het voorbeeldbestand staat op lokale ontwikkeling.
 5. Installeer dependencies met `composer install --no-dev --optimize-autoloader`.
 6. Voer `php artisan migrate --force` uit.
 7. Voer `php artisan optimize` en `npm run build` uit.
@@ -69,7 +81,7 @@ Na het koppelen van deze GitHub-repository aan Laravel Cloud moeten de volgende 
    php artisan migrate --force
    ```
 
-5. Stel in de environment variables minimaal `APP_KEY`, `APP_URL`, `APP_ENV=production` en `APP_DEBUG=false` in. Cloud levert de database- en bucketvariabelen na het koppelen.
+5. Stel in de environment variables minimaal `APP_KEY`, `APP_URL`, `APP_ENV=production`, `APP_DEBUG=false` en `LOG_LEVEL=warning` in. Cloud levert de database- en bucketvariabelen na het koppelen.
 
 Na de eerste deploy: open in Cloud de Commands-console en voer `php artisan admin:create jouw@email.nl --password="een-sterk-wachtwoord"` uit (de console is niet interactief). Heb je al foto's geüpload, voer dan ook `php artisan media:thumbnails` uit.
 

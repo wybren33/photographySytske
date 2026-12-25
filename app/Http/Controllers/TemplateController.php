@@ -32,7 +32,7 @@ class TemplateController extends Controller
     public function verifyPassword(Request $request, $pageId)
     {
         $request->validate([
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
 
         $page = Page::findOrFail($pageId);

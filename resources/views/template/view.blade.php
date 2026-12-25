@@ -107,7 +107,7 @@
                     @foreach ($page->products as $image)
                         <figure class="gallery-item">
                             <button class="gallery-button" type="button" data-lightbox-image="{{ route('media.show', $image) }}" data-lightbox-index="{{ $loop->index }}" aria-label="Bekijk foto {{ $loop->iteration }} van {{ $loop->count }} op volledig scherm">
-                                <img class="gallery-image" src="{{ route('media.thumb', $image) }}" alt="Foto {{ $loop->iteration }} uit {{ $page->title }}" @if($loop->index >= 3) loading="lazy" @endif decoding="async">
+                                <img class="gallery-image" src="{{ route('media.thumb', $image) }}" alt="Foto {{ $loop->iteration }} uit {{ $page->title }}" @if($image->width && $image->height) width="{{ $image->width }}" height="{{ $image->height }}" @endif @if($loop->index >= 3) loading="lazy" @endif decoding="async">
                             </button>
                         </figure>
                     @endforeach
@@ -132,7 +132,7 @@
         <p id="lightbox-caption" class="lightbox-caption" aria-live="polite">Foto uit de collectie</p>
     </div>
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         const menuButton = document.querySelector('.menu-toggle');
         const navigation = document.querySelector('.nav-list');
         const lightbox = document.querySelector('.lightbox');
@@ -144,7 +144,7 @@
         menuButton?.addEventListener('click', () => {
             const isOpen = navigation.classList.toggle('is-open');
             menuButton.setAttribute('aria-expanded', String(isOpen));
-            menuButton.querySelector('.material-symbols-rounded').textContent = isOpen ? 'close' : 'menu';
+            menuButton.querySelector('.sr-only').textContent = isOpen ? 'Menu sluiten' : 'Menu openen';
         });
 
         const lightboxButtons = Array.from(document.querySelectorAll('[data-lightbox-image]'));
@@ -152,12 +152,22 @@
         const nextButton = document.querySelector('.lightbox-next');
         const downloadLink = document.querySelector('.lightbox-download');
         let currentIndex = 0;
+        let original;
 
         function showImage(index) {
             currentIndex = (index + lightboxButtons.length) % lightboxButtons.length;
-            const source = lightboxButtons[currentIndex].dataset.lightboxImage;
+            const button = lightboxButtons[currentIndex];
+            const source = button.dataset.lightboxImage;
             const label = `Foto ${currentIndex + 1} van ${lightboxButtons.length}`;
-            lightboxImage.src = source;
+            // Toon meteen de kleine versie en wissel naar het origineel zodra dat binnen is.
+            lightboxImage.src = button.querySelector('img').src;
+            const shownIndex = currentIndex;
+            if (original) original.src = '';
+            original = new Image();
+            original.onload = () => {
+                if (currentIndex === shownIndex && !lightbox.hidden) lightboxImage.src = source;
+            };
+            original.src = source;
             lightboxImage.alt = label;
             lightboxCaption.textContent = label;
             downloadLink.href = source;
@@ -166,8 +176,8 @@
 
         function openLightbox(index) {
             lastFocusedElement = document.activeElement;
-            showImage(index);
             lightbox.hidden = false;
+            showImage(index);
             lightbox.classList.add('is-open');
             document.body.classList.add('lightbox-open');
             closeLightbox.focus();
@@ -177,6 +187,8 @@
             lightbox.classList.remove('is-open');
             lightbox.hidden = true;
             document.body.classList.remove('lightbox-open');
+            // Breek een lopende download van het origineel af.
+            original.src = '';
             lightboxImage.removeAttribute('src');
             lastFocusedElement?.focus();
         }

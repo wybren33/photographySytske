@@ -219,7 +219,7 @@
         <span>Gemaakt om rustig te bekijken.</span>
     </footer>
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         const menuButton = document.querySelector('.menu-toggle');
         const navigation = document.querySelector('.nav-list');
 
