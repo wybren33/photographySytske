@@ -15,4 +15,34 @@ class Page extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    /**
+     * Heeft deze bezoeker het huidige wachtwoord van de collectie ingevuld?
+     * Een collectie zonder wachtwoord blijft voor iedereen dicht.
+     */
+    public function isUnlocked(): bool
+    {
+        $granted = session($this->accessKey());
+
+        return $this->password && is_string($granted) && hash_equals($this->accessToken(), $granted);
+    }
+
+    public function unlock(): void
+    {
+        session([$this->accessKey() => $this->accessToken()]);
+    }
+
+    private function accessKey(): string
+    {
+        return 'page_access_'.$this->id;
+    }
+
+    /**
+     * Hangt af van het opgeslagen wachtwoord, zodat een nieuw wachtwoord alle
+     * eerder gegeven toegang intrekt.
+     */
+    private function accessToken(): string
+    {
+        return hash_hmac('sha256', $this->id.'|'.$this->password, config('app.key'));
+    }
 }
