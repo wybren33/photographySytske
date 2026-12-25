@@ -83,10 +83,10 @@ test('foutmeldingen zijn in het Nederlands', function () {
         ]);
 });
 
-test('nieuwe collectie gaat direct door naar foto\'s toevoegen', function () {
+test('nieuwe collectie opent direct de eigen fotopagina', function () {
     $this->actingAs(User::factory()->create())
         ->post('/pages', ['title' => 'Bruiloft', 'content' => 'Mooi', 'password' => 'geheim123'])
-        ->assertRedirect(route('images.create.page', Page::first()));
+        ->assertRedirect(route('images.page', Page::first()));
 });
 
 test('onbekende pagina toont eigen 404', function () {

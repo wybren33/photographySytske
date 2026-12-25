@@ -24,18 +24,7 @@ Route::get('/robots.txt', function () {
     return response("User-agent: *\nDisallow: /dashboard\nDisallow: /pages\nDisallow: /images\nDisallow: /profile\nDisallow: /media\nDisallow: /page/\nSitemap: " . route('sitemap') . "\n", 200, ['Content-Type' => 'text/plain']);
 });
 
-Route::get('/dashboard', function () {
-    $pages = \App\Models\Page::withCount('products')->latest()->get();
-    $images = \App\Models\Product::with('page')->latest()->take(5)->get();
-
-    return view('dashboard', [
-        'pageCount' => $pages->count(),
-        'imageCount' => \App\Models\Product::count(),
-        'pages' => $pages,
-        'recentPages' => $pages->take(5),
-        'images' => $images,
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [PageController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -57,17 +46,20 @@ Route::middleware('auth')->group(function () {
     // Page management routes
     Route::get('/pages/create', [PageController::class, 'create'])->name('pages.create');
     Route::get('/pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+    Route::get('/pages/{page}/share', [PageController::class, 'share'])->name('pages.share');
     Route::post('/pages', [PageController::class, 'store'])->name('pages.store');
     Route::put('/pages/{page}', [PageController::class, 'update'])->name('pages.update');
     Route::delete('/pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
 
     // Image management routes
-    Route::get('/images', [ImageController::class, 'show'])->name('images.show');
-    Route::get('/images/create', [ImageController::class, 'create'])->name('images.create');
     Route::get('/images/page/{page}', [ImageController::class, 'folder'])->name('images.page');
-    Route::get('/images/page/{page}/create', [ImageController::class, 'create'])->name('images.create.page');
     Route::post('/images', [ImageController::class, 'store'])->name('images.store');
     Route::post('/images/bulkDelete', [ImageController::class, 'bulkDelete'])->name('images.bulkDelete');
+
+    // Oude adressen van het fotobeheer, voor bladwijzers.
+    Route::get('/images', fn () => to_route('dashboard'));
+    Route::get('/images/create', fn () => to_route('dashboard'));
+    Route::get('/images/page/{page}/create', fn (string $page) => to_route('images.page', $page));
 });
 
 require __DIR__ . '/auth.php';

@@ -15,4 +15,10 @@ class Page extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    /** De eerste foto van de collectie, als omslag in het overzicht. */
+    public function cover()
+    {
+        return $this->hasOne(Product::class)->oldestOfMany();
+    }
 }

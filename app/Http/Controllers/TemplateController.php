@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Page;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class TemplateController extends Controller
@@ -14,8 +15,8 @@ class TemplateController extends Controller
             $query->orderBy('id');
         }])->firstOrFail();
 
-        // Check if the page has a password and if the session doesn't already indicate access
-        if ($page->password && !session()->get('page_access_' . $page->id)) {
+        // Vraag het wachtwoord, behalve aan een ingelogde beheerder of als het al is ingevuld.
+        if ($page->password && ! Auth::check() && !session()->get('page_access_' . $page->id)) {
             // Redirect to the password entry form
             return view('password_entry', compact('page')); // Ensure you have a 'password_entry' view
         }
