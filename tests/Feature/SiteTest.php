@@ -66,7 +66,7 @@ test('privéfoto\'s vereisen het wachtwoord', function () {
 
     $this->post(route('template.verify', $page->id), ['password' => 'geheim123']);
 
-    $this->get(route('media.thumb', $product))->assertOk()->assertHeader('Cache-Control', 'max-age=604800, private');
+    $this->get(route('media.thumb', $product))->assertOk()->assertHeader('Cache-Control', 'no-cache, private');
     $this->get(route('template.show', $page->id))->assertOk()->assertSee(route('media.thumb', $product), false);
 });
 

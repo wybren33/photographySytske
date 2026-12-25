@@ -129,17 +129,26 @@ class ImageController extends Controller
     {
         $page = $product->page;
 
-        if ($page->password && ! Auth::check() && ! session()->get('page_access_' . $page->id)) {
+        abort_unless($page, 404);
+
+        if (! Auth::check() && ! $page->isUnlocked()) {
             return redirect()->route('template.show', $page->id);
         }
 
         abort_unless($path, 404);
 
-        // Privéfoto's: alleen in de browser cachen, niet in gedeelde caches.
-        $headers = ['Cache-Control' => 'private, max-age=604800'];
+        // Privéfoto's: de browser mag ze bewaren, maar moet elke keer opnieuw langs
+        // de toegangscontrole hierboven (een ongewijzigde foto geeft dan een 304).
+        $headers = ['Cache-Control' => 'private, no-cache'];
 
         if (Storage::disk()->exists($path)) {
-            return Storage::response($path, null, $headers);
+            $etag = '"'.hash('sha256', $path.'|'.Storage::lastModified($path)).'"';
+
+            if (in_array($etag, request()->getETags(), true)) {
+                return response('', 304, $headers + ['ETag' => $etag]);
+            }
+
+            return Storage::response($path, null, $headers + ['ETag' => $etag]);
         }
 
         $legacyImagePath = public_path($path);

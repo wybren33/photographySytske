@@ -5,22 +5,26 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Page;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 class TemplateController extends Controller
 {
+    /** Foute pogingen per collectie per uur, ongeacht vanaf welk ip-adres. */
+    private const MAX_FAILED_ATTEMPTS = 50;
+
     public function show($pageId)
     {
         $page = Page::where('id', $pageId)->with(['products' => function ($query) {
             $query->orderBy('id');
         }])->firstOrFail();
 
-        // Check if the page has a password and if the session doesn't already indicate access
-        if ($page->password && !session()->get('page_access_' . $page->id)) {
+        if (! $page->isUnlocked()) {
             // Redirect to the password entry form
             return view('password_entry', compact('page')); // Ensure you have a 'password_entry' view
         }
 
-        return view('template.view', compact('page'));
+        // Niet bewaren in de browser, ook niet voor de terugknop.
+        return response()->view('template.view', compact('page'))->header('Cache-Control', 'no-store, private');
     }
 
     public function verifyPassword(Request $request, $pageId)
@@ -31,9 +35,15 @@ class TemplateController extends Controller
 
         $page = Page::findOrFail($pageId);
 
+        // Eerst tellen, dan pas controleren: zo tellen gelijktijdige pogingen ook mee.
+        $limiterKey = 'collection-password:'.$page->id;
+        abort_if(RateLimiter::hit($limiterKey, 3600) > self::MAX_FAILED_ATTEMPTS, 429);
+
         if ($page->password && Hash::check($request->password, $page->password)) {
-            // Set a session variable to indicate access
-            session()->put('page_access_' . $page->id, true);
+            // Alleen foute pogingen tellen, zodat veel gasten elkaar niet buitensluiten.
+            RateLimiter::decrement($limiterKey, 3600);
+
+            $page->unlock();
             $request->session()->regenerate();
 
             // Password is correct, redirect to the page view
