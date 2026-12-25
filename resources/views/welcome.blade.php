@@ -21,6 +21,7 @@
     <meta name="twitter:description" content="Persoonlijke fotocollecties voor genodigden en hun families.">
     <meta name="twitter:image" content="{{ asset('img/homepage/Photo1.JPG') }}">
     @include('partials.public-head')
+    @vite('resources/js/smooth-scroll.js')
     <title>Sytske Puister Fotografie</title>
     <style>
         :root {

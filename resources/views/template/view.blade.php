@@ -6,6 +6,7 @@
     <meta name="description" content="{{ $page->title }} - Sytske Puister Fotografie.">
     <meta name="robots" content="noindex, nofollow">
     @include('partials.public-head')
+    @vite('resources/js/smooth-scroll.js')
     <title>{{ $page->title }} | Sytske Puister Fotografie</title>
     <style>
         :root { --ink: #101414; --paper: #f0ede7; --muted: #666b65; --accent: #c39d54; --line: #d8d4ca; }

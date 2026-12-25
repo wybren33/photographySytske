@@ -7,6 +7,7 @@
     <title>Toegang tot privécollectie | Sytske Puister Fotografie</title>
     <meta name="robots" content="noindex, nofollow">
     @include('partials.public-head')
+    @vite('resources/js/smooth-scroll.js')
     <style>
         body {
             background-color: #f0ede7;
