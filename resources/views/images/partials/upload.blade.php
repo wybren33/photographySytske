@@ -1,6 +1,10 @@
 {{-- Foto's toevoegen aan $page: slepen of kiezen, de upload begint meteen. --}}
 @if($errors->any())
-    <div role="alert" class="mb-6 rounded-lg border border-red-400/50 bg-red-900/50 p-4 text-sm text-red-100">{{ $errors->first() }}</div>
+    <div role="alert" class="mb-6 rounded-lg border border-red-400/50 bg-red-900/50 p-4 text-sm text-red-100">
+        @foreach($errors->all() as $error)
+            <p class="break-words">{{ $error }}</p>
+        @endforeach
+    </div>
 @endif
 
 <form id="upload-form" action="{{ route('images.store') }}" method="POST" enctype="multipart/form-data" class="mb-6">
@@ -8,7 +12,7 @@
     <input type="hidden" name="page_id" value="{{ $page->id }}">
     <label id="dropzone" for="image" class="block cursor-pointer rounded-xl border-2 border-dashed border-cyan-300/50 bg-cyan-400/5 px-6 py-8 text-center transition focus-within:ring-2 focus-within:ring-cyan-300 hover:border-cyan-300 hover:bg-cyan-400/10">
         <span class="block text-lg font-bold text-white"><span class="hidden sm:inline">Sleep foto’s hierheen of kies bestanden</span><span class="sm:hidden">Foto’s kiezen</span></span>
-        <span class="mt-1 block text-sm text-gray-400">Uploaden begint meteen. JPEG, PNG of GIF, maximaal 25 MB per foto.</span>
+        <span class="mt-1 block text-sm text-gray-400">Uploaden begint meteen. JPEG, PNG of GIF, maximaal 25 MB per foto. Dubbele foto’s worden overgeslagen.</span>
         <input type="file" name="image[]" id="image" accept="image/jpeg,image/png,image/gif" multiple class="sr-only">
     </label>
     <noscript><button type="submit" class="mt-3 rounded-lg bg-cyan-400 px-5 py-3 text-sm font-bold text-gray-950">Foto’s uploaden</button></noscript>

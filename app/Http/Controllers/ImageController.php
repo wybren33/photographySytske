@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use App\Models\Page;
+use App\Rules\SafePhoto;
 use App\Support\Thumbnailer;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -28,24 +31,22 @@ class ImageController extends Controller
         $request->validate([
             'page_id' => 'required|integer|exists:pages,id',
             'image' => 'required|array|min:1',
-            'image.*' => 'required|image|mimes:jpeg,png,jpg,gif|max:25600',
+            'image.*' => ['bail', 'required', 'image', 'mimes:jpeg,png,jpg,gif', 'extensions:jpg,jpeg,png,gif', 'max:25600', new SafePhoto],
         ]);
 
-        foreach ($request->image as $image) {
-            $imagePath = $image->store('page-content');
+        $errors = [];
 
-            // De disk gooit geen exception als opslaan mislukt, maar geeft false terug.
-            if (! $imagePath) {
-                throw ValidationException::withMessages([
-                    'image' => "{$image->getClientOriginalName()} kon niet worden opgeslagen. Probeer het opnieuw.",
-                ]);
+        foreach ($request->file('image') as $image) {
+            $reason = $this->addToCollection((int) $request->page_id, $image, $thumbnailer);
+
+            if ($reason) {
+                // Het uploadscherm stuurt foto's één voor één en zet de naam er zelf voor.
+                $errors[] = $request->expectsJson() ? $reason : "{$image->getClientOriginalName()}: {$reason}";
             }
+        }
 
-            $product = new Product();
-            $product->page_id = $request->page_id;
-            $product->image = $imagePath;
-            $product->thumbnail = $thumbnailer->make($imagePath, $image->getRealPath());
-            $product->save();
+        if ($errors) {
+            throw ValidationException::withMessages(['image' => $errors]);
         }
 
         $redirectUrl = route('images.page', $request->page_id);
@@ -58,6 +59,44 @@ class ImageController extends Controller
         }
 
         return redirect($redirectUrl)->with('success', "Foto's geüpload.");
+    }
+
+    /** Geeft null als de foto is toegevoegd, anders de reden waarom niet. */
+    private function addToCollection(int $pageId, UploadedFile $image, Thumbnailer $thumbnailer): ?string
+    {
+        $hash = hash_file('sha256', $image->getRealPath());
+
+        // Het slot voorkomt dat twee gelijktijdige uploads allebei 'nog niet aanwezig' zien.
+        return Cache::lock("upload:{$pageId}:{$hash}", 60)->block(30, function () use ($pageId, $hash, $image, $thumbnailer) {
+            if (Product::where('page_id', $pageId)->where('image_hash', $hash)->exists()) {
+                return 'staat al in deze collectie.';
+            }
+
+            $imagePath = $image->store('page-content');
+
+            // De disk gooit geen exception als opslaan mislukt, maar geeft false terug.
+            if (! $imagePath) {
+                return 'kon niet worden opgeslagen. Probeer het opnieuw.';
+            }
+
+            $thumbnail = $thumbnailer->make($imagePath, $image->getRealPath());
+
+            // Lukt verkleinen niet terwijl GD er wel is, dan is het geen leesbare foto.
+            if (! $thumbnail && function_exists('imagecreatefromstring')) {
+                Storage::disk()->delete($imagePath);
+
+                return 'kan niet als foto worden gelezen. Mogelijk is het bestand beschadigd.';
+            }
+
+            $product = new Product();
+            $product->page_id = $pageId;
+            $product->image = $imagePath;
+            $product->image_hash = $hash;
+            $product->thumbnail = $thumbnail;
+            $product->save();
+
+            return null;
+        });
     }
 
     public function bulkDelete(Request $request)
@@ -126,7 +165,8 @@ class ImageController extends Controller
 
         // Privéfoto's: de browser mag ze bewaren, maar moet elke keer opnieuw langs
         // de toegangscontrole hierboven (een ongewijzigde foto geeft dan een 304).
-        $headers = ['Cache-Control' => 'private, no-cache'];
+        // Met nosniff behandelt de browser het bestand nooit als iets anders dan een foto.
+        $headers = ['Cache-Control' => 'private, no-cache', 'X-Content-Type-Options' => 'nosniff'];
 
         if (Storage::disk()->exists($path)) {
             $etag = '"'.hash('sha256', $path.'|'.Storage::lastModified($path)).'"';
