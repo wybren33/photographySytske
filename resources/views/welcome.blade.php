@@ -163,7 +163,6 @@
             <div class="hero-opening">
                 <div class="hero-intro">
                     <h1 id="hero-title">Sytske Puister Fotografie</h1>
-                    <p>Jullie herinneringen, zorgvuldig bewaard.</p>
                 </div>
                 <a class="scroll-cue" href="#welkom">
                     Scroll naar beneden
