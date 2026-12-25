@@ -66,7 +66,7 @@ test('privéfoto\'s vereisen het wachtwoord', function () {
 
     $this->post(route('template.verify', $page->id), ['password' => 'geheim123']);
 
-    $this->get(route('media.thumb', $product))->assertOk()->assertHeader('Cache-Control', 'max-age=604800, private');
+    $this->get(route('media.thumb', $product))->assertOk()->assertHeader('Cache-Control', 'no-cache, private');
     $this->get(route('template.show', $page->id))->assertOk()->assertSee(route('media.thumb', $product), false);
 });
 
@@ -83,10 +83,10 @@ test('foutmeldingen zijn in het Nederlands', function () {
         ]);
 });
 
-test('nieuwe collectie gaat direct door naar foto\'s toevoegen', function () {
+test('nieuwe collectie opent direct de eigen fotopagina', function () {
     $this->actingAs(User::factory()->create())
         ->post('/pages', ['title' => 'Bruiloft', 'content' => 'Mooi', 'password' => 'geheim123'])
-        ->assertRedirect(route('images.create.page', Page::first()));
+        ->assertRedirect(route('images.page', Page::first()));
 });
 
 test('onbekende pagina toont eigen 404', function () {
@@ -122,4 +122,18 @@ test('mislukte opslag geeft een foutmelding en geen lege foto', function () {
         ->assertJsonValidationErrors('image');
 
     expect(Product::count())->toBe(0);
+});
+
+test('vloeiend scrollen is geladen op elke publieke pagina', function () {
+    $page = Page::create(['title' => 'Test', 'content' => '', 'password' => Hash::make('geheim')]);
+
+    foreach ([route('home'), route('example.collection'), route('template.show', $page)] as $url) {
+        $this->get($url)->assertOk()->assertSee('assets/smooth-scroll', false);
+    }
+
+    $this->post(route('template.verify', $page->id), ['password' => 'geheim']);
+    $this->get(route('template.show', $page))
+        ->assertOk()
+        ->assertSee('class="lightbox"', false)
+        ->assertSee('assets/smooth-scroll', false);
 });

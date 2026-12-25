@@ -9,10 +9,21 @@ use Illuminate\Support\Facades\Storage;
 
 class PageController extends Controller
 {
+    public function index()
+    {
+        $pages = Page::with('cover')->withCount('products')->latest()->latest('id')->get();
+
+        return view('dashboard', ['pages' => $pages]);
+    }
+
     public function create()
     {
-        $pages = Page::all();
-        return view('pages.create', ['pages' => $pages]);
+        return view('pages.create');
+    }
+
+    public function share(Page $page)
+    {
+        return view('pages.share', ['page' => $page]);
     }
 
     public function edit(Page $page)
@@ -34,7 +45,7 @@ class PageController extends Controller
         $page->password = Hash::make($request->password);
         $page->save();
 
-        return redirect()->route('images.create.page', $page)->with('success', "Collectie \"{$page->title}\" is aangemaakt. Voeg nu de foto's toe.");
+        return redirect()->route('images.page', $page)->with('success', "Collectie \"{$page->title}\" is aangemaakt. Voeg nu de foto's toe.");
     }
 
     public function update(Request $request, Page $page)
@@ -54,7 +65,7 @@ class PageController extends Controller
 
         $page->save();
 
-        return redirect()->route('pages.create')->with('success', 'Collectie bijgewerkt.');
+        return redirect()->route('pages.edit', $page)->with('success', 'Collectie bijgewerkt.');
     }
 
     public function destroy(Page $page)
@@ -66,6 +77,6 @@ class PageController extends Controller
 
         $page->delete();
 
-        return redirect()->route('pages.create')->with('success', 'Collectie verwijderd.');
+        return redirect()->route('dashboard')->with('success', 'Collectie verwijderd.');
     }
 }

@@ -13,13 +13,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ImageController extends Controller
 {
-    public function show()
-    {
-        $pages = Page::withCount('products')->orderBy('title')->get();
-
-        return view('images.index', ['pages' => $pages]);
-    }
-
     public function folder(Page $page)
     {
         $images = Product::where('page_id', $page->id)->latest()->paginate(24);
@@ -27,16 +20,6 @@ class ImageController extends Controller
         return view('images.folder', [
             'page' => $page,
             'images' => $images,
-        ]);
-    }
-
-    public function create(?Page $page = null)
-    {
-        $pages = Page::orderBy('title')->get();
-
-        return view('images.create', [
-            'pages' => $pages,
-            'selectedPage' => $page,
         ]);
     }
 
@@ -108,7 +91,7 @@ class ImageController extends Controller
             return redirect()->route('images.page', $request->page_id)->with('success', "Geselecteerde foto's verwijderd.");
         }
 
-        return redirect()->route('images.show')->with('success', "Geselecteerde foto's verwijderd.");
+        return redirect()->route('dashboard')->with('success', "Geselecteerde foto's verwijderd.");
     }
 
     public function serve(Product $product)
@@ -129,17 +112,26 @@ class ImageController extends Controller
     {
         $page = $product->page;
 
-        if ($page->password && ! Auth::check() && ! session()->get('page_access_' . $page->id)) {
+        abort_unless($page, 404);
+
+        if (! Auth::check() && ! $page->isUnlocked()) {
             return redirect()->route('template.show', $page->id);
         }
 
         abort_unless($path, 404);
 
-        // Privéfoto's: alleen in de browser cachen, niet in gedeelde caches.
-        $headers = ['Cache-Control' => 'private, max-age=604800'];
+        // Privéfoto's: de browser mag ze bewaren, maar moet elke keer opnieuw langs
+        // de toegangscontrole hierboven (een ongewijzigde foto geeft dan een 304).
+        $headers = ['Cache-Control' => 'private, no-cache'];
 
         if (Storage::disk()->exists($path)) {
-            return Storage::response($path, null, $headers);
+            $etag = '"'.hash('sha256', $path.'|'.Storage::lastModified($path)).'"';
+
+            if (in_array($etag, request()->getETags(), true)) {
+                return response('', 304, $headers + ['ETag' => $etag]);
+            }
+
+            return Storage::response($path, null, $headers + ['ETag' => $etag]);
         }
 
         $legacyImagePath = public_path($path);

@@ -14,6 +14,7 @@
     <meta property="og:url" content="{{ route('example.collection') }}">
     <meta property="og:image" content="{{ asset('img/homepage/Photo1.JPG') }}">
     @include('partials.public-head')
+    @vite('resources/js/smooth-scroll.js')
     <title>Voorbeeldcollectie | Sytske Puister Fotografie</title>
     <style>
         :root { --ink: #101414; --paper: #f0ede7; --muted: #666b65; --accent: #c39d54; }

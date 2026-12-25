@@ -9,14 +9,8 @@
                 </div>
 
                 <div class="hidden items-center space-x-2 sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        Dashboard
-                    </x-nav-link>
-                    <x-nav-link :href="route('pages.create')" :active="request()->routeIs('pages.create')">
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'pages.*', 'images.*')">
                         Collecties
-                    </x-nav-link>
-                    <x-nav-link :href="route('images.show')" :active="request()->routeIs('images.show')">
-                        Foto’s
                     </x-nav-link>
                 </div>
             </div>
@@ -67,18 +61,8 @@
 
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="space-y-1 border-t border-gray-700 px-4 pb-3 pt-2">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                Dashboard
-            </x-responsive-nav-link>
-        </div>
-        <div class="px-4 pb-2 pt-2">
-            <x-responsive-nav-link :href="route('pages.create')" :active="request()->routeIs('pages.create')">
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard', 'pages.*', 'images.*')">
                 Collecties
-            </x-responsive-nav-link>
-        </div>
-        <div class="px-4 pb-2 pt-2">
-            <x-responsive-nav-link :href="route('images.show')" :active="request()->routeIs('images.show')">
-                Foto’s
             </x-responsive-nav-link>
         </div>
 
