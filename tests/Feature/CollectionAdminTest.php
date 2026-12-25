@@ -94,3 +94,19 @@ test('beheerder bekijkt een collectie zonder klantwachtwoord, een bezoeker niet'
     $this->actingAs(User::factory()->create())->get(route('template.show', $page))
         ->assertOk()->assertViewIs('template.view');
 });
+
+test('alle foto\'s op een pagina zijn in één keer te verwijderen, de rest blijft staan', function () {
+    Storage::fake();
+    $page = maakCollectie('Bruiloft', 30);
+    $this->actingAs(User::factory()->create());
+
+    $response = $this->get(route('images.page', $page))->assertSee('Alle 24 foto’s op deze pagina selecteren');
+    $ids = $response->viewData('images')->pluck('id')->all();
+
+    $this->post(route('images.bulkDelete'), ['selected_images' => $ids, 'page_id' => $page->id])
+        ->assertRedirect(route('images.page', $page));
+
+    expect($page->products()->count())->toBe(6)
+        ->and(Product::whereIn('id', $ids)->count())->toBe(0);
+    $this->get(route('images.page', $page))->assertSee('Alle foto’s selecteren');
+});
