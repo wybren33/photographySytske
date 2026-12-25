@@ -13,7 +13,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-700 px-6 py-4 sm:px-8">
                         <label class="inline-flex items-center gap-3 text-sm font-semibold text-gray-200">
                             <input id="select-all" type="checkbox" class="h-4 w-4 rounded border-gray-500 bg-gray-900 text-cyan-400 focus:ring-2 focus:ring-cyan-300" onchange="toggleImages(this)">
-                            Alles selecteren
+                            {{ $images->hasPages() ? "Alle {$images->count()} foto’s op deze pagina selecteren" : 'Alle foto’s selecteren' }}
                         </label>
                         <button id="delete-selected" type="submit" disabled class="inline-flex min-h-10 items-center justify-center rounded-lg border border-red-400/70 px-4 py-2 text-sm font-semibold text-red-300 transition hover:bg-red-400/10 hover:text-red-200 focus:outline-none focus:ring-2 focus:ring-red-300 disabled:cursor-not-allowed disabled:opacity-40">Selectie verwijderen</button>
                     </div>
@@ -41,8 +41,8 @@
                 <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-950/80 px-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-description">
                     <div class="w-full max-w-md rounded-xl border border-gray-700 bg-gray-800 p-6 shadow-2xl sm:p-8">
                         <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-red-400/10 text-2xl text-red-300" aria-hidden="true">!</div>
-                        <h2 id="delete-modal-title" class="text-xl font-bold text-white">Foto’s verwijderen?</h2>
-                        <p id="delete-modal-description" class="mt-2 text-sm leading-6 text-gray-300">De geselecteerde foto’s worden definitief uit deze collectie verwijderd. Deze actie kan niet ongedaan worden gemaakt.</p>
+                        <h2 id="delete-modal-title" class="text-xl font-bold text-white"></h2>
+                        <p id="delete-modal-description" class="mt-2 text-sm leading-6 text-gray-300">Ze worden definitief uit deze collectie gewist. Dit kun je niet ongedaan maken.</p>
                         <div class="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                             <button id="cancel-delete" type="button" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-gray-600 px-5 py-3 text-sm font-semibold text-gray-200 transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-cyan-300">Annuleren</button>
                             <button id="confirm-delete" type="button" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-red-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-400 focus:outline-none focus:ring-2 focus:ring-red-300">Ja, verwijderen</button>
@@ -95,10 +95,12 @@
             }
 
             event.preventDefault();
+            const count = selectedImages.length;
+            document.getElementById('delete-modal-title').textContent = `${count} foto${count === 1 ? '' : '’s'} verwijderen?`;
             deleteTrigger = document.activeElement;
             deleteModal.classList.remove('hidden');
             deleteModal.classList.add('flex');
-            confirmDelete.focus();
+            cancelDelete.focus();
         });
 
         function closeDeleteModal() {
