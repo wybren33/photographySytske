@@ -100,7 +100,7 @@ test('alle foto\'s op een pagina zijn in één keer te verwijderen, de rest blij
     $page = maakCollectie('Bruiloft', 30);
     $this->actingAs(User::factory()->create());
 
-    $response = $this->get(route('images.page', $page))->assertSee('Alle 24 foto’s op deze pagina verwijderen');
+    $response = $this->get(route('images.page', $page))->assertSee('Verwijder alle 30 foto’s van deze collectie');
     $ids = $response->viewData('images')->pluck('id')->all();
 
     $this->post(route('images.bulkDelete'), ['selected_images' => $ids, 'page_id' => $page->id])
@@ -108,5 +108,30 @@ test('alle foto\'s op een pagina zijn in één keer te verwijderen, de rest blij
 
     expect($page->products()->count())->toBe(6)
         ->and(Product::whereIn('id', $ids)->count())->toBe(0);
-    $this->get(route('images.page', $page))->assertSee('Alle 6 foto’s verwijderen');
+    $this->get(route('images.page', $page))->assertDontSee('id="delete-everything-option"', false);
+});
+
+test('met het vinkje worden alle foto\'s van alleen deze collectie verwijderd', function () {
+    Storage::fake();
+    $page = maakCollectie('Bruiloft', 30);
+    $andere = maakCollectie('Newborn', 2);
+    Storage::put($page->products()->first()->image, 'foto');
+
+    $this->actingAs(User::factory()->create())
+        ->post(route('images.bulkDelete'), ['delete_all' => '1', 'page_id' => $page->id])
+        ->assertRedirect(route('images.page', $page));
+
+    expect($page->products()->count())->toBe(0)
+        ->and($andere->products()->count())->toBe(2)
+        ->and(Storage::allFiles())->toBe([]);
+});
+
+test('alles verwijderen zonder collectie wordt geweigerd', function () {
+    maakCollectie('Bruiloft', 2);
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('images.bulkDelete'), ['delete_all' => '1'])->assertSessionHasErrors('page_id');
+    $this->post(route('images.bulkDelete'), [])->assertSessionHasErrors('selected_images');
+
+    expect(Product::count())->toBe(2);
 });
