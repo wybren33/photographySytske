@@ -92,3 +92,34 @@ test('nieuwe collectie gaat direct door naar foto\'s toevoegen', function () {
 test('onbekende pagina toont eigen 404', function () {
     $this->get('/page/999')->assertNotFound()->assertSee('Pagina niet gevonden');
 });
+
+test('foto zonder bestand geeft een 404 en is te verwijderen', function () {
+    Storage::fake();
+    $page = Page::create(['title' => 'Bruiloft', 'content' => 'Test', 'password' => Hash::make('geheim123')]);
+    $product = new Product();
+    $product->page_id = $page->id;
+    $product->save();
+
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('media.show', $product))->assertNotFound();
+    $this->get(route('media.thumb', $product))->assertNotFound();
+
+    $this->post(route('images.bulkDelete'), ['selected_images' => [$product->id], 'page_id' => $page->id])
+        ->assertRedirect(route('images.page', $page->id));
+    expect(Product::count())->toBe(0);
+});
+
+test('mislukte opslag geeft een foutmelding en geen lege foto', function () {
+    $page = Page::create(['title' => 'Bruiloft', 'content' => 'Test', 'password' => Hash::make('geheim123')]);
+    $disk = Mockery::mock(Storage::fake())->makePartial();
+    $disk->shouldReceive('putFileAs')->andReturn(false);
+    Storage::set(config('filesystems.default'), $disk);
+
+    $this->actingAs(User::factory()->create())
+        ->postJson('/images', ['page_id' => $page->id, 'image' => [UploadedFile::fake()->image('foto.jpg')]])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('image');
+
+    expect(Product::count())->toBe(0);
+});

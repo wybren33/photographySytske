@@ -6,6 +6,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use App\Models\Page;
 use App\Support\Thumbnailer;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,6 +51,13 @@ class ImageController extends Controller
         foreach ($request->image as $image) {
             $imagePath = $image->store('page-content');
 
+            // De disk gooit geen exception als opslaan mislukt, maar geeft false terug.
+            if (! $imagePath) {
+                throw ValidationException::withMessages([
+                    'image' => "{$image->getClientOriginalName()} kon niet worden opgeslagen. Probeer het opnieuw.",
+                ]);
+            }
+
             $product = new Product();
             $product->page_id = $request->page_id;
             $product->image = $imagePath;
@@ -89,7 +97,7 @@ class ImageController extends Controller
             Storage::disk()->delete(array_filter([$image->image, $image->thumbnail]));
 
             $legacyImagePath = public_path($image->image);
-            if (file_exists($legacyImagePath)) {
+            if (is_file($legacyImagePath)) {
                 unlink($legacyImagePath);
             }
             // Delete the product record from the database
@@ -117,7 +125,7 @@ class ImageController extends Controller
         return $this->respondWithImage($product, $path);
     }
 
-    private function respondWithImage(Product $product, string $path): Response
+    private function respondWithImage(Product $product, ?string $path): Response
     {
         $page = $product->page;
 
@@ -125,15 +133,17 @@ class ImageController extends Controller
             return redirect()->route('template.show', $page->id);
         }
 
+        abort_unless($path, 404);
+
         // Privéfoto's: alleen in de browser cachen, niet in gedeelde caches.
         $headers = ['Cache-Control' => 'private, max-age=604800'];
 
         if (Storage::disk()->exists($path)) {
-            return Storage::disk()->response($path, null, $headers);
+            return Storage::response($path, null, $headers);
         }
 
         $legacyImagePath = public_path($path);
-        abort_unless(file_exists($legacyImagePath), 404);
+        abort_unless(is_file($legacyImagePath), 404);
 
         return response()->file($legacyImagePath, $headers);
     }
